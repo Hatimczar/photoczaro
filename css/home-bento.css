@@ -13,6 +13,12 @@
   --tile-hover: rgba(201,169,110,0.5);
   --bento-gap: 16px;
   --bento-pad: clamp(14px, 3vw, 40px);
+  /* Apple-style radius scale: xl tiles, lg cards, md menus/inner items, capsule for buttons and pills */
+  --radius-xs: 12px;
+  --capsule: 999px;
+}
+@media (max-width: 560px) {
+  :root { --radius: 22px; --radius-sm: 16px; --radius-xs: 10px; }
 }
 
 /* Hero becomes an inset card */
@@ -20,12 +26,12 @@ main > section.hero {
   margin: 12px var(--bento-pad) 0;
   height: auto;
   min-height: calc(100svh - 24px);
-  border-radius: 32px;
+  border-radius: var(--radius);
   border: 1px solid var(--tile-border);
   padding: 0 clamp(24px, 5vw, 60px) clamp(40px, 6vw, 80px);
 }
 @media (max-width: 768px) {
-  main > section.hero { margin: 8px var(--bento-pad) 0; border-radius: 24px; padding: 0 22px 44px; }
+  main > section.hero { margin: 8px var(--bento-pad) 0; border-radius: var(--radius); padding: 0 22px 44px; }
 }
 
 /* Marquee strip as a rounded band */
@@ -55,7 +61,7 @@ main > .divider { display: none; }
 .gallery-item:hover, .magazine-card:hover, .project-cover:hover { border-color: var(--tile-hover); }
 @media (max-width: 560px) {
   .magazine-grid, .gallery-grid, .projects-grid { gap: 10px; }
-  .gallery-item, .magazine-card, .project-cover { border-radius: 14px; }
+  .gallery-item, .magazine-card, .project-cover { border-radius: var(--radius-sm); }
 }
 
 /* Models bridge as an accent tile */
@@ -170,4 +176,23 @@ nav, main, footer { font-weight: 400; }
 @media (prefers-contrast: more) {
   :root { --tile-border: rgba(255,255,255,0.28); }
   .nav-links a, .cta-btn { color: #fff; }
+}
+
+/* ---------- Rounded corners, Apple style ---------- */
+/* One scale everywhere: 28 / 18 / 12 on desktop, 22 / 16 / 10 on phones, capsules for pills. */
+nav.scrolled { border-radius: var(--capsule); }
+body .lang-switch-menu, body .nav-more-menu { border-radius: var(--radius-sm); padding: 6px; }
+/* Concentric corners: inner radius = outer radius - padding, so nested shapes follow the same curve */
+body .lang-switch-menu a, body .nav-more-menu a, body .lang-switch-menu-item { border-radius: calc(var(--radius-sm) - 6px); }
+.consent-banner { border-radius: var(--radius-sm); }
+.consent-btn { border-radius: var(--capsule); }
+.carousel-arrow { border-radius: 50%; }
+
+/* Continuous (squircle) corners where the browser supports them; others keep the circular radius */
+@supports (corner-shape: squircle) {
+  main > section.hero, .featured-strip, #models-bridge, #contact, body > footer,
+  .about-image-wrap, .about-text, .review-card, .faq-block, .gallery-item, .magazine-card,
+  .project-cover, .model-toggle, .carousel-wrap, .lang-switch-menu, .nav-more-menu, .consent-banner {
+    corner-shape: squircle;
+  }
 }

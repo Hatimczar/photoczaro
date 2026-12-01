@@ -126,3 +126,9 @@ body > footer {
   flex-wrap: wrap;
   gap: 14px 24px;
 }
+
+/* Phones: keep the "Explore" rows to one tidy line inside the 2-column tiles */
+@media (max-width: 560px) {
+  .model-toggle { letter-spacing: 0.08em !important; padding: 12px 12px !important; gap: 6px; }
+  .model-toggle span { min-width: 0; }
+}

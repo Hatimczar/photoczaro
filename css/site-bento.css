@@ -59,7 +59,7 @@ body > footer {
   padding: clamp(20px, 3vw, 28px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
 }
 /* In-article "Work with me" box (inline-styled in every post) */
-.post-body > div[style*="padding:28px 32px"], .post-body div[style*="padding:28px 32px"] {
+main div[style*="padding:28px 32px"] {
   border-radius: var(--radius) !important; border: 1px solid var(--tile-border) !important;
   background: linear-gradient(135deg, rgba(201,169,110,0.16), var(--tile) 72%) !important;
   padding: clamp(22px, 3.5vw, 36px) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
@@ -77,7 +77,6 @@ body > footer {
   transition: border-color 0.35s, transform 0.35s;
 }
 .read-next-card:hover { border-color: var(--tile-hover); }
-.post-body table { border-radius: var(--radius-sm); overflow: hidden; }
 
 /* ---------- Journal ---------- */
 .blog-grid { gap: var(--bento-gap) !important; }
@@ -183,6 +182,22 @@ body > footer {
 }
 @media (max-width: 560px) { .vs-final, .wm-final { padding-left: 18px; padding-right: 18px; } }
 
+
+/* Tables that are not already inside a scroll wrapper scroll sideways instead of widening the page */
+.post-body :not(.table-scroll) > table { display: block; max-width: 100%; overflow-x: auto; }
+
+/* Remaining blog / legal boxes (notes, cards, badges) share the same tile treatment */
+.gear-note, .gem-card, .inline-cta, .qa-block, .pp-right-card, .press-badge, .brief-box, .pp-contact-block, .vs-details-note {
+  border-radius: var(--radius-sm); border: 1px solid var(--tile-border); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.inline-cta, .brief-box, .pp-contact-block { border-radius: var(--radius); }
+.press-badge { border-radius: var(--radius-xs); }
+.post-cover-img { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--tile-border); }
+/* Inline-styled "read next" cards and apply boxes used in some posts */
+main a[style*="background:#111"] { border-radius: var(--radius) !important; border: 1px solid var(--tile-border) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+main a[style*="background:#111"]:hover { border-color: var(--tile-hover) !important; }
+main div[style*="border:0.5px solid rgba(201,169,110"] { border-radius: var(--radius) !important; border: 1px solid var(--tile-border) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+
 /* ---------- Buttons stay capsules ---------- */
 .cta-btn, .back-to-blog, .nav-cta-btn { border-radius: var(--capsule); }
 .nav-back, .back-to-blog { border-radius: var(--capsule); }
@@ -190,8 +205,10 @@ body > footer {
 /* ---------- Squircle corners where supported ---------- */
 @supports (corner-shape: squircle) {
   body > footer, .post-cover img, .post-body img, .post-gallery img, .post-body .tip-block,
-  .post-body div[style*="padding:28px 32px"], .faq-block, .read-next-card, .blog-card,
+  main div[style*="padding:28px 32px"], .faq-block, .read-next-card, .blog-card,
   .journal-models-note, .journal-footer, .wm-hero-media, .wm-card, .wm-final, .wm-footer,
+  .gear-note, .gem-card, .inline-cta, .qa-block, .pp-right-card, .press-badge, .brief-box, .pp-contact-block, .vs-details-note, .post-cover-img,
+  main a[style*="background:#111"], main div[style*="border:0.5px solid rgba(201,169,110"],
   .vs-card, .vs-step, .vs-item, .vs-faq-block, .vs-final, .vs-trust, .vs-footer, .pp-footer, .sm-card, .wm-split > .wm-card,
   .wm-session-card, .wm-step, .wm-testimonial-card, .wm-tfp-card, .wm-pricing-card, .wm-portfolio-item, .wm-flow, .wm-policy-note, .wm-trust,
   .lang-switch-menu, .nav-more-menu { corner-shape: squircle; }

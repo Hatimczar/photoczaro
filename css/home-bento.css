@@ -144,3 +144,30 @@ body > footer {
   .model-toggle { letter-spacing: 0.08em !important; padding: 12px 12px !important; gap: 6px; }
   .model-toggle span { min-width: 0; }
 }
+
+/* ---------- Apple HIG alignment ---------- */
+/* 1. No light weights on small text: body copy, labels and buttons use Regular (400).
+      Large display headlines keep their own explicit light weight. */
+nav, main, footer { font-weight: 400; }
+.review-text, .magazine-title, .footer-logo, .project-title, .gallery-item-name, .hero-tagline, .about-bio, .about-bio a, .contact-subtitle, .mb-copy, .faq-a { font-weight: 400; }
+
+/* 2. Clear glass over photography gets a soft dimming layer so text stays legible (HIG: ~35% over bright media) */
+.hero-cta-secondary { background: rgba(10,8,6,0.35); }
+.hero-overlay-bottom { background: linear-gradient(to top, rgba(10,8,6,0.78) 0%, rgba(10,8,6,0.35) 38%, rgba(10,8,6,0) 70%); }
+
+/* 3. Reduced transparency: glass becomes solid, nothing relies on blur for legibility */
+@media (prefers-reduced-transparency: reduce) {
+  nav.scrolled, .nav-links, .nav-more-menu, .lang-switch-menu, .lang-switch-btn-nav,
+  .cta-btn, .consent-banner, .mobile-menu-overlay {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  nav.scrolled { background: #0c0a07 !important; }
+  .nav-more-menu, .lang-switch-menu, .consent-banner { background: #12100e !important; }
+  .cta-btn:not(.cta-btn-primary) { background: #1a1a1a !important; }
+  .hero-cta-secondary { background: #1a1a1a !important; }
+}
+/* Increased contrast: stronger tile edges */
+@media (prefers-contrast: more) {
+  :root { --tile-border: rgba(255,255,255,0.28); }
+  .nav-links a, .cta-btn { color: #fff; }
+}

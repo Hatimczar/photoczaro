@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Homepage "bento" layer, ported from models.photoczaro.com.
+   Same black + gold + Cormorant/Inter look, re-laid as rounded tiles on a
+   shared grid (16px gap, faint top highlight, gold border on hover).
+   Loaded after the inline homepage CSS so it overrides in one place.
+   ========================================================================== */
+:root {
+  --radius: 28px;
+  --radius-sm: 18px;
+  --tile: #111111;
+  --tile-2: #171717;
+  --tile-border: rgba(255,255,255,0.08);
+  --tile-hover: rgba(201,169,110,0.5);
+  --bento-gap: 16px;
+  --bento-pad: clamp(14px, 3vw, 40px);
+  /* Apple-style radius scale: xl tiles, lg cards, md menus/inner items, capsule for buttons and pills */
+  --radius-xs: 12px;
+  --capsule: 999px;
+}
+@media (max-width: 560px) {
+  :root { --radius: 22px; --radius-sm: 16px; --radius-xs: 10px; }
+}
+
+/* Hero becomes an inset card */
+main > section.hero {
+  margin: 12px var(--bento-pad) 0;
+  height: auto;
+  min-height: calc(100svh - 24px);
+  border-radius: var(--radius);
+  border: 1px solid var(--tile-border);
+  padding: 0 clamp(24px, 5vw, 60px) clamp(40px, 6vw, 80px);
+}
+@media (max-width: 768px) {
+  main > section.hero { margin: 8px var(--bento-pad) 0; border-radius: var(--radius); padding: 0 22px 44px; }
+}
+
+/* Marquee strip as a rounded band */
+.featured-strip {
+  margin: var(--bento-gap) var(--bento-pad) 0;
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius);
+  background: var(--tile);
+  padding: 22px 0;
+}
+
+/* Sections share the bento gutter; dividers are replaced by spacing */
+main > section:not(.hero) { padding: clamp(56px, 8vw, 104px) var(--bento-pad); }
+main > .divider { display: none; }
+.section-header { margin-bottom: clamp(28px, 4vw, 48px); }
+.section-title { font-size: clamp(38px, 5vw, 68px); }
+
+/* Galleries: rounded tiles on the 16px grid */
+.magazine-grid, .gallery-grid, .projects-grid { gap: var(--bento-gap); }
+.gallery-item, .magazine-card, .project-cover {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--tile-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: border-color 0.35s, transform 0.35s;
+}
+.gallery-item:hover, .magazine-card:hover, .project-cover:hover { border-color: var(--tile-hover); }
+@media (max-width: 560px) {
+  .magazine-grid, .gallery-grid, .projects-grid { gap: 10px; }
+  .gallery-item, .magazine-card, .project-cover { border-radius: var(--radius-sm); }
+}
+
+/* Models bridge as an accent tile */
+#models-bridge {
+  margin: 0 var(--bento-pad);
+  padding: clamp(40px, 6vw, 80px) clamp(20px, 4vw, 48px);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(201,169,110,0.18), var(--tile) 72%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.mb-title { font-style: italic; }
+
+/* About: image and text become two tiles */
+.about-layout { gap: var(--bento-gap); align-items: stretch; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.about-image-wrap { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--tile-border); }
+.about-image-wrap { aspect-ratio: auto; min-height: 440px; width: 100%; }
+.about-image-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 0; }
+.about-image-frame { display: none; }
+.about-text {
+  background: var(--tile); border: 1px solid var(--tile-border); border-radius: var(--radius);
+  padding: clamp(24px, 4vw, 52px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.about-stats { border-top-color: var(--tile-border); gap: clamp(24px, 4vw, 50px); }
+@media (max-width: 860px) { .about-layout { grid-template-columns: minmax(0, 1fr); } .about-image-wrap { aspect-ratio: 3 / 4; min-height: 0; } }
+
+/* Reviews and FAQ as tiles */
+.review-card {
+  background: var(--tile); border: 1px solid var(--tile-border); border-radius: var(--radius);
+  padding: clamp(24px, 3vw, 36px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: border-color 0.35s;
+}
+.review-card:hover { border-color: var(--tile-hover); }
+.social-proof-tabs { gap: 10px; border-bottom: none; margin-bottom: clamp(24px, 4vw, 40px); flex-wrap: wrap; }
+.proof-tab {
+  border: 1px solid var(--tile-border); border-radius: 999px; margin-bottom: 0;
+  padding: 12px 24px; background: var(--tile);
+}
+.proof-tab.active { background: rgba(201,169,110,0.14); border-color: rgba(201,169,110,0.5); }
+.proof-tab:hover { border-color: rgba(201,169,110,0.5); }
+.faq-list { display: grid; gap: var(--bento-gap); max-width: none; }
+.faq-block {
+  background: var(--tile); border: 1px solid var(--tile-border); border-radius: var(--radius-sm);
+  margin: 0; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  transition: border-color 0.35s;
+}
+.faq-block:hover { border-color: var(--tile-hover); }
+
+/* Contact as a closing accent tile */
+#contact {
+  margin: 0 var(--bento-pad);
+  padding: clamp(48px, 7vw, 96px) clamp(20px, 4vw, 48px);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, rgba(201,169,110,0.18), var(--tile) 72%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.contact-title { font-style: italic; }
+
+/* Footer as a tile bar */
+body > footer {
+  margin: var(--bento-gap) var(--bento-pad) var(--bento-pad);
+  padding: 22px clamp(18px, 3vw, 32px);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius);
+  background: var(--tile);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  flex-wrap: wrap;
+  gap: 14px 24px;
+}
+
+/* "Explore" rows: rounded tiles that match the cards above them */
+.magazine-block, .model-block, .project-block { gap: 8px; }
+.model-toggle {
+  border: 1px solid var(--tile-border); border-radius: var(--radius-sm); background: var(--tile);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); transition: border-color 0.35s, background 0.35s;
+}
+.model-toggle:hover, .model-toggle[aria-expanded="true"] { border-color: var(--tile-hover); }
+.model-toggle.active { border-radius: var(--radius-sm); border-color: var(--tile-hover); background: rgba(201,169,110,0.10); }
+.carousel-wrap { border-radius: var(--radius-sm); overflow: hidden; background: var(--tile); }
+.carousel-wrap.open { border: 1px solid var(--tile-border); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+.carousel-wrap img { border-radius: 0; }
+
+/* Phones: keep the "Explore" rows to one tidy line inside the 2-column tiles */
+@media (max-width: 560px) {
+  .model-toggle { letter-spacing: 0.08em !important; padding: 12px 12px !important; gap: 6px; }
+  .model-toggle span { min-width: 0; }
+}
+
+/* ---------- Apple HIG alignment ---------- */
+/* 1. No light weights on small text: body copy, labels and buttons use Regular (400).
+      Large display headlines keep their own explicit light weight. */
+nav, main, footer { font-weight: 400; }
+.review-text, .magazine-title, .footer-logo, .project-title, .gallery-item-name, .hero-tagline, .about-bio, .about-bio a, .contact-subtitle, .mb-copy, .faq-a { font-weight: 400; }
+
+/* 2. Clear glass over photography gets a soft dimming layer so text stays legible (HIG: ~35% over bright media) */
+.hero-cta-secondary { background: rgba(10,8,6,0.35); }
+.hero-overlay-bottom { background: linear-gradient(to top, rgba(10,8,6,0.78) 0%, rgba(10,8,6,0.35) 38%, rgba(10,8,6,0) 70%); }
+
+/* 3. Reduced transparency: glass becomes solid, nothing relies on blur for legibility */
+@media (prefers-reduced-transparency: reduce) {
+  nav.scrolled, .nav-links, .nav-more-menu, .lang-switch-menu, .lang-switch-btn-nav,
+  .cta-btn, .consent-banner, .mobile-menu-overlay {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  nav.scrolled { background: #0c0a07 !important; }
+  .nav-more-menu, .lang-switch-menu, .consent-banner { background: #12100e !important; }
+  .cta-btn:not(.cta-btn-primary) { background: #1a1a1a !important; }
+  .hero-cta-secondary { background: #1a1a1a !important; }
+}
+/* Increased contrast: stronger tile edges */
+@media (prefers-contrast: more) {
+  :root { --tile-border: rgba(255,255,255,0.28); }
+  .nav-links a, .cta-btn { color: #fff; }
+}
+
+/* ---------- Rounded corners, Apple style ---------- */
+/* One scale everywhere: 28 / 18 / 12 on desktop, 22 / 16 / 10 on phones, capsules for pills. */
+nav.scrolled { border-radius: var(--capsule); }
+body .lang-switch-menu, body .nav-more-menu { border-radius: var(--radius-sm); padding: 6px; }
+/* Concentric corners: inner radius = outer radius - padding, so nested shapes follow the same curve */
+body .lang-switch-menu a, body .nav-more-menu a, body .lang-switch-menu-item { border-radius: calc(var(--radius-sm) - 6px); }
+.consent-banner { border-radius: var(--radius-sm); }
+.consent-btn { border-radius: var(--capsule); }
+.carousel-arrow { border-radius: 50%; }
+
+/* Continuous (squircle) corners where the browser supports them; others keep the circular radius */
+@supports (corner-shape: squircle) {
+  main > section.hero, .featured-strip, #models-bridge, #contact, body > footer,
+  .about-image-wrap, .about-text, .review-card, .faq-block, .gallery-item, .magazine-card,
+  .project-cover, .model-toggle, .carousel-wrap, .lang-switch-menu, .nav-more-menu, .consent-banner {
+    corner-shape: squircle;
+  }
+}

@@ -21,6 +21,7 @@ Photoczaro also runs a separate site, Photoczaro Models (models.photoczaro.com):
 
 - [Home](https://photoczaro.com/): Overview, featured publications, portraits, projects, about, reviews and FAQ.
 - [Work With Me](https://photoczaro.com/work-with-me): Session types, what is included, process from enquiry to final images, and the booking enquiry flow.
+- [Photographer in Dubai](https://photoczaro.com/photographer-in-dubai): Overview of every session type (portraits, model portfolios, editorial, couples, personal branding, brand, private, virtual), Dubai locations, how booking works and pricing approach.
 - [Model Portfolio Photographer in Dubai](https://photoczaro.com/model-portfolio-photographer-dubai): Digitals, comp cards and agency-ready sets for new and established models, with direction included.
 - [Virtual Shoots](https://photoczaro.com/virtual-shoots): Remotely directed portrait sessions with live guidance on framing, pose and expression, for people who cannot visit Dubai.
 - [For Agencies](https://photoczaro.com/for-agencies): Roster shoots, scouting and new-face submissions in Dubai and Abu Dhabi, and destination shoots where the agency covers travel and accommodation at cost.

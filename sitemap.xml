@@ -2018,10 +2018,85 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- DJI Osmo Pocket 4 Creator Combo review (EN) -->
+  <!-- DJI Osmo Pocket 4 Creator Combo review (all languages) -->
   <url>
     <loc>https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://photoczaro.com/fr/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://photoczaro.com/ru/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://photoczaro.com/es/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://photoczaro.com/cs/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://photoczaro.com/ar/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://photoczaro.com/fr/blog/dji-osmo-pocket-4-creator-combo-review</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://photoczaro.com/fr/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://photoczaro.com/ru/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://photoczaro.com/es/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://photoczaro.com/cs/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://photoczaro.com/ar/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://photoczaro.com/ru/blog/dji-osmo-pocket-4-creator-combo-review</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://photoczaro.com/fr/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://photoczaro.com/ru/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://photoczaro.com/es/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://photoczaro.com/cs/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://photoczaro.com/ar/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://photoczaro.com/es/blog/dji-osmo-pocket-4-creator-combo-review</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://photoczaro.com/fr/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://photoczaro.com/ru/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://photoczaro.com/es/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://photoczaro.com/cs/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://photoczaro.com/ar/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://photoczaro.com/cs/blog/dji-osmo-pocket-4-creator-combo-review</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://photoczaro.com/fr/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://photoczaro.com/ru/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://photoczaro.com/es/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://photoczaro.com/cs/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://photoczaro.com/ar/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://photoczaro.com/ar/blog/dji-osmo-pocket-4-creator-combo-review</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://photoczaro.com/fr/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://photoczaro.com/ru/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://photoczaro.com/es/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://photoczaro.com/cs/blog/dji-osmo-pocket-4-creator-combo-review"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://photoczaro.com/ar/blog/dji-osmo-pocket-4-creator-combo-review"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://photoczaro.com/blog/dji-osmo-pocket-4-creator-combo-review"/>
     <lastmod>2026-12-06</lastmod>
     <changefreq>yearly</changefreq>

@@ -23,6 +23,7 @@
     addStyle();
     var wrap = document.createElement('span');
     wrap.className = 'vc-num';
+    wrap.setAttribute('role', 'img');
     wrap.setAttribute('aria-label', text);
     wrap.style.setProperty('--vc-lh', lh + 'em');
     var strips = [], chars = String(text).split(''), idx = 0;

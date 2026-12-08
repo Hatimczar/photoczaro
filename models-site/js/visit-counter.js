@@ -23,7 +23,7 @@
   function withOdometer(cb) {
     if (window.PCOdometer) return cb(true);
     var s = document.createElement('script');
-    s.src = '/js/odometer.js?v=3';
+    s.src = '/js/odometer.js?v=4';
     s.onload = function () { cb(!!window.PCOdometer); };
     s.onerror = function () { cb(false); };
     document.head.appendChild(s);

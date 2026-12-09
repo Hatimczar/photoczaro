@@ -1,0 +1,87 @@
+/*
+ * Shared mobile menu: hamburger button + full-screen overlay.
+ * Matches the homepage menu. Loaded after each page's own CSS (the `body` prefix
+ * makes these rules win over older per-page copies); the accessibility layer in
+ * a11y.css / a11y-css keeps control of padding, height and font sizing.
+ */
+body .nav-hamburger {
+  display: none; flex-direction: column; justify-content: center; align-items: center; gap: 6px;
+  background: none; border: none; cursor: pointer; padding: 15px 10px; z-index: 101;
+}
+body .nav-hamburger span {
+  display: block; width: 26px; height: 1px; background: var(--white, #f5f0eb);
+  transition: transform 0.5s var(--ease, cubic-bezier(0.76, 0, 0.24, 1)), opacity 0.3s, width 0.4s var(--ease, cubic-bezier(0.76, 0, 0.24, 1));
+  transform-origin: center;
+}
+body .nav-hamburger span:nth-child(2) { width: 18px; }
+body .nav-hamburger.open span:nth-child(2) { width: 26px; opacity: 0; transform: scaleX(0); }
+body .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+body .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+@media (max-width: 768px) {
+  body .nav-hamburger { display: flex; }
+  body nav .nav-back-group { gap: 8px; }
+}
+
+body .mobile-menu-overlay {
+  display: none; position: fixed; inset: 0; z-index: 99; background: #080808;
+  flex-direction: column; justify-content: space-between; padding: 100px 40px 48px;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  opacity: 1; visibility: visible; pointer-events: auto; transition: none; text-align: left;
+}
+body .mobile-menu-overlay.open { display: flex; animation: menuSlideIn 0.5s var(--ease, cubic-bezier(0.76, 0, 0.24, 1)) forwards; }
+@keyframes menuSlideIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+body .mobile-menu-nav { list-style: none; counter-reset: nav-counter; margin: 0; text-align: left; }
+body .mobile-menu-nav li {
+  counter-increment: nav-counter; border-top: 1px solid rgba(255,255,255,0.07);
+  padding: 0; margin: 0; overflow: hidden; text-align: left;
+}
+body .mobile-menu-nav li:last-child { border-bottom: 1px solid rgba(255,255,255,0.07); }
+body .mobile-menu-nav a {
+  display: flex; align-items: baseline; gap: 16px; padding: 22px 0; text-decoration: none;
+  color: rgba(245,240,235,0.55); letter-spacing: normal; font-weight: 300;
+  transform: none; opacity: 1; transition: color 0.35s;
+}
+body .mobile-menu-nav a:hover, body .mobile-menu-nav a:active { color: var(--white, #f5f0eb); }
+body .mobile-menu-nav a::before {
+  content: counter(nav-counter, decimal-leading-zero);
+  font-family: 'Inter', 'Inter Fallback', sans-serif; font-size: 10px; letter-spacing: 0.15em;
+  color: var(--gold, #c9a96e); opacity: 0.7; flex-shrink: 0; padding-top: 4px;
+}
+body .mobile-menu-nav .menu-link-text {
+  display: inline; font-family: 'Cormorant Garamond', 'Cormorant Fallback', serif;
+  font-size: 44px; font-weight: 300; font-style: italic; letter-spacing: 0.02em; line-height: 1;
+  color: inherit;
+}
+body .mobile-menu-nav .mobile-menu-cta-item { border-top-color: rgba(201,169,110,0.4); }
+body .mobile-menu-nav .mobile-menu-cta .menu-link-text { color: var(--gold-light, #e8d5a3); font-style: normal; }
+body .mobile-menu-nav .mobile-menu-cta:hover .menu-link-text,
+body .mobile-menu-nav .mobile-menu-cta:active .menu-link-text { color: var(--white, #f5f0eb); }
+body .mobile-menu-footer {
+  display: flex; flex-direction: row; justify-content: space-between; align-items: flex-end;
+  gap: 0; text-align: left; left: auto; right: auto; bottom: auto;
+}
+body .mobile-menu-brand {
+  font-family: 'Cormorant Garamond', 'Cormorant Fallback', serif; font-size: 13px;
+  letter-spacing: 0.25em; color: var(--gold, #c9a96e); text-transform: uppercase;
+}
+body .mobile-menu-socials { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+body .mobile-menu-socials a {
+  font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(138,134,128,0.95); text-decoration: none; transition: color 0.3s;
+}
+body .mobile-menu-socials a:hover { color: var(--gold, #c9a96e); }
+body .mobile-menu-socials img { width: 18px; height: 18px; border-radius: 4px; display: block; opacity: 0.85; transition: opacity 0.3s, transform 0.3s; }
+body .mobile-menu-socials a:hover img { opacity: 1; transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) { body .mobile-menu-overlay.open { animation: none; } }
+
+/* Keep the sticky call/WhatsApp bar from covering the menu footer (socials) while the menu is open. */
+body:has(.mobile-menu-overlay.open) .sticky-mobile-cta { visibility: hidden; opacity: 0; pointer-events: none; }
+
+/* Blog posts: logo | Back to Journal | hamburger must not collide on narrow phones. */
+@media (max-width: 768px) {
+  body nav > .nav-logo { flex-shrink: 0; }
+  body nav .nav-back-group { display: flex; align-items: center; flex: 1 1 auto; min-width: 0; justify-content: flex-end; flex-wrap: nowrap; margin-left: 14px; gap: 6px; }
+  body nav .nav-back-group .nav-hamburger { flex-shrink: 0; }
+  body nav .nav-back-group .nav-back { font-size: 9px !important; letter-spacing: 0.14em; line-height: 1.35; text-align: right; gap: 6px; justify-content: flex-end; flex: 0 1 auto; min-width: 0; }
+  body nav .nav-back-group .nav-back::before { content: '←'; margin: 0; }
+}

@@ -186,6 +186,7 @@
       a.textContent = (label ? label + ": " : "") + messageFor(name, errors[name]);
       a.addEventListener("click", (e) => {
         e.preventDefault();
+        revealControl(control); // the field may sit on a different step
         control.focus();
         control.scrollIntoView({ block: "center" });
       });
@@ -546,6 +547,8 @@
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
+    // Enter inside a field on an earlier step moves on instead of submitting.
+    if (stepsActive && stepIndex < TOTAL_STEPS - 1) { goNext(); return; }
     if (isSubmitting) return;
     isSubmitting = true;
     submitButton.disabled = true;
@@ -599,6 +602,7 @@
 
     const errors = validate();
     if (Object.keys(errors).length) {
+      showStepWithError(errors);
       showErrors(errors, true);
       return;
     }
@@ -626,11 +630,13 @@
       status.className = "form-status success";
       status.textContent = res.body.fileErrors ? t("apply.thankYouPartial") : t("apply.thankYou");
       resetForm();
+      if (stepsActive) { form.classList.add("is-done"); showStep(0, false); }
       status.scrollIntoView({ block: "center" });
       return;
     }
     if (res.status === 400 && res.body && res.body.error === "validation" && res.body.fields) {
       track("application_error", { reason: "server_validation" });
+      showStepWithError(res.body.fields);
       showErrors(res.body.fields, true);
       status.className = "form-status error";
       status.textContent = t("apply.err.server_validation");
@@ -658,11 +664,129 @@
     showErrors({}, false);
   }
 
+  /* ---------- Step-by-step flow ----------
+     The same form, shown a few fields at a time so it never looks long. Every
+     field, rule and the server check are unchanged; only what is visible at
+     once changes. Without JavaScript the class below is never added and the
+     page stays the single long form. */
+
+  const stepSections = Array.from(form.querySelectorAll(".apply-section"));
+  const TOTAL_STEPS = stepSections.length;
+  const OPTIONAL_STEPS = ["sec-sizes", "sec-experience", "sec-links"]; // nothing required here: can be skipped
+  const stepsActive = TOTAL_STEPS > 1;
+  let stepIndex = 0;
+  const reduceMotion = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+
+  const stepper = document.createElement("div");
+  stepper.className = "apply-stepper";
+  stepper.innerHTML = '<p class="apply-step-count" id="apply-step-count" aria-live="polite"></p>' +
+    '<div class="apply-step-bar" role="progressbar" aria-valuemin="1"><span></span></div>';
+  const stepCount = stepper.querySelector(".apply-step-count");
+  const stepBar = stepper.querySelector(".apply-step-bar");
+  const stepFill = stepBar.querySelector("span");
+
+  const nav = document.createElement("div");
+  nav.className = "apply-step-nav";
+  function navButton(cls, key) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.setAttribute("data-i18n", key);
+    b.textContent = t(key);
+    return b;
+  }
+  const backBtn = navButton("cta-btn apply-back", "apply.back");
+  const skipBtn = navButton("apply-skip", "apply.skipStep");
+  const nextBtn = navButton("cta-btn cta-btn-primary apply-next", "apply.next");
+  const finals = Array.from(form.querySelectorAll(":scope > .apply-private-note, :scope > .form-note"));
+  finals.forEach((el) => el.setAttribute("data-final", ""));
+
+  function renderProgress() {
+    const optional = OPTIONAL_STEPS.includes(stepSections[stepIndex].getAttribute("aria-labelledby"));
+    stepCount.textContent = t("apply.stepProgress", { n: stepIndex + 1, total: TOTAL_STEPS }) + (optional ? " · " + t("form.optional") : "");
+    stepFill.style.width = ((stepIndex + 1) / TOTAL_STEPS * 100) + "%";
+    stepBar.setAttribute("aria-valuemax", String(TOTAL_STEPS));
+    stepBar.setAttribute("aria-valuenow", String(stepIndex + 1));
+    stepBar.setAttribute("aria-label", t("apply.stepsLabel"));
+  }
+
+  function showStep(i, moveFocus) {
+    stepIndex = Math.max(0, Math.min(TOTAL_STEPS - 1, i));
+    const last = stepIndex === TOTAL_STEPS - 1;
+    stepSections.forEach((s, k) => s.classList.toggle("is-active", k === stepIndex));
+    backBtn.hidden = stepIndex === 0;
+    skipBtn.hidden = !OPTIONAL_STEPS.includes(stepSections[stepIndex].getAttribute("aria-labelledby"));
+    nextBtn.hidden = last;
+    submitButton.hidden = !last;
+    finals.forEach((el) => { el.hidden = !last; });
+    renderProgress();
+    if (moveFocus) {
+      const title = stepSections[stepIndex].querySelector(".apply-section-title");
+      if (title) { title.setAttribute("tabindex", "-1"); title.focus({ preventScroll: true }); }
+      const top = stepper.getBoundingClientRect().top;
+      if (top < 0 || top > window.innerHeight * 0.5) stepper.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
+    }
+  }
+
+  // Only the fields on the current step are checked as the applicant moves on.
+  function stepErrors(i) {
+    const names = new Set(Array.from(stepSections[i].querySelectorAll("[name]")).map((el) => el.name));
+    const all = validate();
+    const out = {};
+    Object.keys(all).forEach((n) => { if (names.has(n)) out[n] = all[n]; });
+    return out;
+  }
+
+  async function goNext() {
+    if (pendingConversions > 0) {
+      status.className = "form-status";
+      status.textContent = t("apply.preparing");
+      while (pendingConversions > 0) await new Promise((r) => setTimeout(r, 50));
+      status.textContent = "";
+    }
+    const errs = stepErrors(stepIndex);
+    const names = Object.keys(errs).filter((n) => controlFor(n));
+    if (names.length) {
+      showErrors(errs, false);
+      summary.hidden = true; // the messages sit beside the fields on a short step
+      const first = names.map(controlFor).sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))[0];
+      first.focus();
+      first.scrollIntoView({ block: "center" });
+      return;
+    }
+    showErrors({}, false);
+    showStep(stepIndex + 1, true);
+  }
+
+  function revealControl(control) {
+    const k = stepSections.indexOf(control.closest(".apply-section"));
+    if (stepsActive && k >= 0 && k !== stepIndex) showStep(k, false);
+  }
+  // On the final submit, open the earliest step that has a problem.
+  function showStepWithError(errors) {
+    if (!stepsActive) return;
+    for (let k = 0; k < stepSections.length; k++) {
+      const names = new Set(Array.from(stepSections[k].querySelectorAll("[name]")).map((el) => el.name));
+      if (Object.keys(errors).some((n) => names.has(n))) { showStep(k, false); return; }
+    }
+  }
+
+  if (stepsActive) {
+    form.insertBefore(stepper, stepSections[0]);
+    nav.append(backBtn, skipBtn, nextBtn, submitButton);
+    form.insertBefore(nav, progress);
+    backBtn.addEventListener("click", () => { showErrors({}, false); showStep(stepIndex - 1, true); });
+    skipBtn.addEventListener("click", () => { showErrors({}, false); showStep(stepIndex + 1, true); });
+    nextBtn.addEventListener("click", goNext);
+    form.classList.add("js-steps");
+    showStep(0, false);
+  }
+
   configureSliders();
   PHOTO_SLOTS.forEach(renderSlot);
   applyCategory();
   applyRepresentation();
-  window.addEventListener("photoczaro:i18n-applied", () => { PHOTO_SLOTS.forEach(renderSlot); applyCategory(); });
+  window.addEventListener("photoczaro:i18n-applied", () => { PHOTO_SLOTS.forEach(renderSlot); applyCategory(); if (stepsActive) renderProgress(); });
 
   if (window.PhotoczaroShortlist && window.PhotoczaroShortlist.render) window.PhotoczaroShortlist.render();
 })();

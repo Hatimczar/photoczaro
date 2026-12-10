@@ -116,3 +116,34 @@ fieldset.choice-group { border: 0; padding: 0; margin: 0; min-width: 0; }
 #file-extra::file-selector-button { margin-right: 12px; min-height: 36px; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--gold-light); font: inherit; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
 #file-extra::file-selector-button:hover { background: rgba(201,169,110,0.12); }
 @media (pointer: coarse), (max-width: 768px) { #file-extra::file-selector-button { min-height: 44px; } }
+
+/* ---------- Step-by-step flow (apply.js adds .js-steps; without JS the form stays one page) ---------- */
+.apply-stepper { margin: 0 0 26px; scroll-margin-top: 96px; }
+.apply-step-count { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+.apply-step-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+.apply-step-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(to right, var(--gold), var(--gold-light)); transition: width 0.35s var(--ease); }
+form.js-steps .apply-section:not(.is-active) { display: none; }
+form.js-steps .apply-section + .apply-section { margin-top: 0; padding-top: 0; border-top: 0; }
+form.js-steps .apply-section.is-active { animation: applyStepIn 0.35s var(--ease) both; }
+@keyframes applyStepIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.apply-section-title:focus { outline: none; }
+.apply-step-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.apply-step-nav [hidden], form.js-steps [data-final][hidden] { display: none !important; }
+.apply-step-nav .cta-btn { margin-top: 0 !important; }
+.apply-skip { margin-inline-start: auto; min-height: 44px; padding: 0 8px; background: none; border: 0; color: var(--grey); font: inherit; font-size: 0.86rem; text-decoration: underline; cursor: pointer; }
+.apply-skip:hover { color: var(--gold-light); }
+.apply-skip:focus-visible, .apply-back:focus-visible, .apply-next:focus-visible, .apply-step-nav [type="submit"]:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.apply-step-nav .apply-next, .apply-step-nav [type="submit"] { margin-inline-start: 0; }
+.apply-skip[hidden] + .apply-next, .apply-skip[hidden] + .apply-next + [type="submit"] { margin-inline-start: auto; }
+form.js-steps.is-done .apply-section, form.js-steps.is-done .apply-stepper, form.js-steps.is-done .apply-step-nav,
+form.js-steps.is-done [data-final], form.js-steps.is-done .error-summary { display: none !important; }
+@media (max-width: 720px) {
+  .apply-step-nav { flex-direction: column-reverse; align-items: stretch; }
+  .apply-step-nav .cta-btn { width: 100%; justify-content: center; text-align: center; }
+  .apply-skip { margin-inline-start: 0; text-align: center; }
+  .apply-skip[hidden] + .apply-next, .apply-skip[hidden] + .apply-next + [type="submit"] { margin-inline-start: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  form.js-steps .apply-section.is-active { animation: none; }
+  .apply-step-bar span { transition: none; }
+}

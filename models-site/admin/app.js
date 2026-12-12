@@ -26,7 +26,9 @@
     el.classList.toggle("error", !!isError);
     el.setAttribute("role", isError ? "alert" : "status");
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => { el.hidden = true; }, 3500);
+    // Errors stay up much longer (and can be dismissed by tapping) so they are not missed on a phone.
+    el.onclick = () => { el.hidden = true; clearTimeout(toast._t); };
+    toast._t = setTimeout(() => { el.hidden = true; }, isError ? 20000 : 3500);
   }
 
   function esc(s) {
@@ -892,8 +894,13 @@
       });
       if (!proceed) return;
     } else {
+      if (state.generatingVariants === slug) {
+        toast("Still creating the resized photo versions for this profile. Wait for \"Responsive image versions ready.\", then tap Publish again.", true);
+        return;
+      }
       const readiness = publishReadiness(model);
       if (!readiness.ready) {
+        if (readiness.missing.some((m) => m.startsWith("Responsive image versions"))) ensureVariants(model);
         toast(`Can't publish yet, missing: ${readiness.missing.join(", ")}`, true);
         return;
       }
@@ -1013,17 +1020,30 @@
     return uploadWithProgress(`/api/admin/models/${encodeURIComponent(slug)}/image-variants`, fd, () => {});
   }
 
+  async function canEncodeWebp() {
+    try {
+      const c = document.createElement("canvas"); c.width = c.height = 2;
+      const b = await new Promise((res) => c.toBlob(res, "image/webp", 0.8));
+      return !!b && b.type === "image/webp";
+    } catch { return false; }
+  }
+
   // Any photo without responsive versions (older uploads, approved applications)
   // gets them when its profile is opened.
   async function ensureVariants(model) {
     const keys = [model.images?.headshot, model.images?.fullFront, model.images?.fullSide, ...(model.images?.gallery || [])].filter(Boolean);
     const todo = keys.filter((k) => !(model.imageSets && model.imageSets[k] && model.imageSets[k].v));
     if (!todo.length || state.generatingVariants === model.slug) return;
+    if (!(await canEncodeWebp())) {
+      toast("This browser can't create the resized photo versions (no WebP support). Open this profile in desktop Chrome, Edge or Firefox once, then publish.", true);
+      return;
+    }
     state.generatingVariants = model.slug;
     try {
       let n = 0;
       for (const key of todo) {
-        toast(`Creating responsive image versions… ${++n}/${todo.length}`);
+        toast(`Creating responsive image versions… ${++n}/${todo.length}. Wait before publishing.`);
+        clearTimeout(toast._t); toast._t = setTimeout(() => { document.getElementById("admin-toast").hidden = true; }, 60000);
         const res = await fetch(`/api/admin/media/${key}`, { credentials: "same-origin" });
         if (!res.ok) throw new Error("Could not read a photograph to resize.");
         await storeVariants(model.slug, key, await res.blob());

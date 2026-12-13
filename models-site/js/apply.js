@@ -629,6 +629,9 @@
       track("application_success", { photos_left_out: res.body.fileErrors ? 1 : 0 });
       status.className = "form-status success";
       status.textContent = res.body.fileErrors ? t("apply.thankYouPartial") : t("apply.thankYou");
+      const tgNote = document.getElementById("apply-telegram");
+      // Optional invitation, Russian-language pages only (other languages use WhatsApp elsewhere on the site)
+      if (tgNote && document.documentElement.lang === "ru") tgNote.hidden = false;
       resetForm();
       if (stepsActive) { form.classList.add("is-done"); showStep(0, false); }
       status.scrollIntoView({ block: "center" });
@@ -781,6 +784,11 @@
     form.classList.add("js-steps");
     showStep(0, false);
   }
+
+  // Optional Telegram invitation shown after a successful application. A click is
+  // an outbound click only (consent-gated); it says nothing about anyone joining.
+  const tgLink = document.getElementById("apply-telegram-link");
+  if (tgLink) tgLink.addEventListener("click", () => { if (window.pczTrack) window.pczTrack("telegram_channel_click", { cta_location: "apply_confirmation" }); });
 
   configureSliders();
   PHOTO_SLOTS.forEach(renderSlot);

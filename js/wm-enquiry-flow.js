@@ -219,6 +219,18 @@
     });
   });
 
+  // A service page can link here with ?service=branding (or brand, creative,
+  // portfolio, digitals, other). Only a known radio value is accepted, the visitor
+  // can still change it, and nothing is tracked or stored by preselecting.
+  try {
+    var wanted = new URLSearchParams(window.location.search).get('service');
+    if (wanted === 'digitals') wanted = 'model-digitals';
+    if (wanted) {
+      var preset = radios.filter(function (r) { return r.value === wanted; })[0];
+      if (preset) { preset.checked = true; setError(typeGroup, 'wm-err-type', ''); }
+    }
+  } catch (e) { /* a missing or odd query string simply leaves the question unanswered */ }
+
   // Ready: reveal the flow and retire the no-JavaScript fallback.
   root.hidden = false;
   if (nojs) nojs.hidden = true;

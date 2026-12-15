@@ -854,12 +854,12 @@ ym(97013408, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, 
       </div>
     </div>
 
-    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="8">
+    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="10">
       <img height="800" width="600" src="/images/virtual-shoots/denisa.webp" alt="Denisa: žena v bílé rozepnuté košili a dlouhé sukni u okna s průsvitnými záclonami." loading="lazy">
       <div class="vs-item-overlay">
         <div class="vs-item-name">Denisa</div>
         <div class="vs-item-meta">
-          <div class="vs-item-count">8 snímků</div>
+          <div class="vs-item-count">10 snímků</div>
         </div>
       </div>
     </div>
@@ -1268,6 +1268,7 @@ const lbThumbs = document.getElementById('lb-thumbs');
 let currentImages = [];
 let currentIdx = 0;
 let currentName = '';
+let currentSession = '';
 let lastFocusedEl = null;
 
 // Anonymous, order-based identifiers for analytics only, never the client's name.
@@ -1286,6 +1287,22 @@ const vsAnonSessionIds = {
   'kiana-pinup': 'session_12'
 };
 
+// Descriptive alt text for gallery frames (SEO / GEO / AEO), per session.
+const vsAlts = {
+ "denisa": [
+  "Denisa při virtuálním focení Photoczaro: žena v rozepnuté bílé lněné košili a dlouhé bílé sukni s jednou rukou nad hlavou u vysokého okna se šedými závěsy.",
+  "Denisa v bílé lněné košili a volných bílých kalhotách se dívá do objektivu a jednou rukou se dotýká skla balkonových dveří v měkkém denním světle.",
+  "Denisa zezadu, bílá košile jí klouže z ramene, dlouhá bílá sukně, ohlíží se přes rameno u velkého okna, naboso na světlé dřevěné podlaze.",
+  "Denisa v červeném krajkovém prádle opřená za průsvitným šedým závěsem se zavřenýma očima, potetovaná paže a noha osvětlené měkkým světlem z okna.",
+  "Denisa naboso ve volné bílé košili přes bílou krajkovou podprsenku a v dlouhé sukni, usmívá se ve světlé místnosti s okny od podlahy ke stropu.",
+  "Denisa v nadměrném béžovém saku a dlouhé bílé sukni hledí z vysokého okna v šeré, nostalgické místnosti se šedými lněnými závěsy.",
+  "Denisa v černém saku, černé krajkové podprsence s pásky a černých kalhotách opřená o šedý závěs u okna v klidné místnosti.",
+  "Denisa s černým sakem sjíždějícím z ramen přes černou krajkovou podprsenku, se zavřenýma očima, otočená bokem ve slabém světle z okna.",
+  "Detailní portrét Denisy se zavřenýma očima a jednou paží přes hrudník v černé krajkové podprsence s pásky, měkké světlo z okna se závěsem.",
+  "Denisa s jednou rukou nad hlavou v černé krajkové podprsence s popruhy hledí z okna vedle bílé knihovny."
+ ]
+};
+
 function buildImageList(session, count) {
   const imgs = [];
   for (let i = 1; i <= count; i++) {
@@ -1299,6 +1316,7 @@ function showImage(idx) {
   lbImg.classList.add('fading');
   setTimeout(() => {
     lbImg.src = currentImages[idx];
+    lbImg.alt = ((vsAlts[currentSession] || [])[idx]) || (currentName + ' - Photoczaro');
     lbImg.classList.remove('fading');
   }, 150);
   lbCounter.textContent = `${idx + 1} / ${currentImages.length}`;
@@ -1310,6 +1328,7 @@ function showImage(idx) {
 function openLightbox(session, name, count) {
   lastFocusedEl = document.activeElement;
   currentName = name;
+  currentSession = session;
   currentImages = buildImageList(session, count);
   lbSessionName.textContent = name;
   lbThumbs.innerHTML = '';
@@ -1317,7 +1336,7 @@ function openLightbox(session, name, count) {
     const t = document.createElement('img');
     t.className = 'lb-thumb' + (i === 0 ? ' active' : '');
     t.src = src;
-    t.alt = '';
+    t.alt = ((vsAlts[session] || [])[i]) || '';
     t.addEventListener('click', () => showImage(i));
     lbThumbs.appendChild(t);
   });

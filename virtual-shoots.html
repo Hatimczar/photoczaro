@@ -817,12 +817,12 @@ ym(97013408, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, 
       </div>
     </div>
 
-    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="8">
+    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="10">
       <img height="800" width="600" src="images/virtual-shoots/denisa.webp" alt="Denisa: a woman in a white open shirt and long skirt beside a window with sheer curtains." loading="lazy">
       <div class="vs-item-overlay">
         <div class="vs-item-name">Denisa</div>
         <div class="vs-item-meta">
-          <div class="vs-item-count">8 images</div>
+          <div class="vs-item-count">10 images</div>
         </div>
       </div>
     </div>
@@ -1231,6 +1231,7 @@ const lbThumbs = document.getElementById('lb-thumbs');
 let currentImages = [];
 let currentIdx = 0;
 let currentName = '';
+let currentSession = '';
 let lastFocusedEl = null;
 
 // Anonymous, order-based identifiers for analytics only, never the client's name.
@@ -1249,6 +1250,22 @@ const vsAnonSessionIds = {
   'kiana-pinup': 'session_12'
 };
 
+// Descriptive alt text for gallery frames (SEO / GEO / AEO), per session.
+const vsAlts = {
+ "denisa": [
+  "Denisa during a Photoczaro virtual shoot: a woman in an open white linen shirt and long white skirt with one arm raised over her head, standing beside a tall window with grey curtains.",
+  "Denisa in a white linen shirt and wide white trousers, looking back at the camera with one hand on the glass of a balcony door in soft daylight.",
+  "Back view of Denisa in a white shirt slipping off one shoulder and a long white skirt, glancing over her shoulder beside a large window, barefoot on a light wood floor.",
+  "Denisa in red lace lingerie leaning behind a sheer grey curtain with her eyes closed, her tattooed arm and leg lit by soft window light.",
+  "Denisa barefoot in a loose white shirt over a white lace bralette and a long skirt, smiling in a bright room beside floor-to-ceiling windows.",
+  "Denisa in an oversized beige blazer and long white skirt gazing out of a tall window in a dim, moody room with grey linen curtains.",
+  "Denisa in a black blazer, black strappy lace bra and black trousers leaning against a grey curtain by a window in a quiet room.",
+  "Denisa with a black blazer sliding off her shoulders over a black lace bra, eyes closed, turned to the side in low window light.",
+  "Close-up portrait of Denisa with her eyes closed and one arm folded across her chest, in a black strappy lace bralette, soft light from a curtained window.",
+  "Denisa with one arm raised over her head in a black lace harness bralette, looking out of a window beside a white bookshelf."
+ ]
+};
+
 function buildImageList(session, count) {
   const imgs = [];
   for (let i = 1; i <= count; i++) {
@@ -1262,6 +1279,7 @@ function showImage(idx) {
   lbImg.classList.add('fading');
   setTimeout(() => {
     lbImg.src = currentImages[idx];
+    lbImg.alt = ((vsAlts[currentSession] || [])[idx]) || (currentName + ' - Photoczaro');
     lbImg.classList.remove('fading');
   }, 150);
   lbCounter.textContent = `${idx + 1} / ${currentImages.length}`;
@@ -1273,6 +1291,7 @@ function showImage(idx) {
 function openLightbox(session, name, count) {
   lastFocusedEl = document.activeElement;
   currentName = name;
+  currentSession = session;
   currentImages = buildImageList(session, count);
   lbSessionName.textContent = name;
   lbThumbs.innerHTML = '';
@@ -1280,7 +1299,7 @@ function openLightbox(session, name, count) {
     const t = document.createElement('img');
     t.className = 'lb-thumb' + (i === 0 ? ' active' : '');
     t.src = src;
-    t.alt = '';
+    t.alt = ((vsAlts[session] || [])[i]) || '';
     t.addEventListener('click', () => showImage(i));
     lbThumbs.appendChild(t);
   });

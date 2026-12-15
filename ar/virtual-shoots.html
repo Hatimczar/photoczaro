@@ -926,12 +926,12 @@ a[href^="mailto:"],a[href^="tel:"]{direction:ltr;unicode-bidi:isolate}</style>
       </div>
     </div>
 
-    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="8">
+    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="10">
       <img height="800" width="600" src="/images/virtual-shoots/denisa.webp" alt="Denisa: امرأة بقميص أبيض مفتوح وتنورة طويلة بجانب نافذة بستائر شفافة." loading="lazy">
       <div class="vs-item-overlay">
         <div class="vs-item-name">Denisa</div>
         <div class="vs-item-meta">
-          <div class="vs-item-count">8 صور</div>
+          <div class="vs-item-count">10 صور</div>
         </div>
       </div>
     </div>
@@ -1339,6 +1339,7 @@ const lbThumbs = document.getElementById('lb-thumbs');
 let currentImages = [];
 let currentIdx = 0;
 let currentName = '';
+let currentSession = '';
 let lastFocusedEl = null;
 
 // Anonymous, order-based identifiers for analytics only, never the client's name.
@@ -1357,6 +1358,22 @@ const vsAnonSessionIds = {
   'kiana-pinup': 'session_12'
 };
 
+// Descriptive alt text for gallery frames (SEO / GEO / AEO), per session.
+const vsAlts = {
+ "denisa": [
+  "Denisa خلال جلسة تصوير افتراضية مع Photoczaro: امرأة بقميص كتان أبيض مفتوح وتنورة بيضاء طويلة ترفع ذراعها فوق رأسها بجانب نافذة عالية بستائر رمادية.",
+  "Denisa بقميص كتان أبيض وبنطال أبيض واسع تنظر إلى الكاميرا وتضع يدها على زجاج باب الشرفة في ضوء النهار الناعم.",
+  "Denisa من الخلف بقميص أبيض ينزلق عن كتفها وتنورة بيضاء طويلة، تنظر من فوق كتفها بجانب نافذة كبيرة حافية القدمين على أرضية خشبية فاتحة.",
+  "Denisa بملابس داخلية حمراء من الدانتيل تستند خلف ستارة رمادية شفافة وعيناها مغمضتان، وذراعها وساقها الموشومتان مضاءتان بضوء النافذة الناعم.",
+  "Denisa حافية القدمين بقميص أبيض فضفاض فوق حمالة صدر بيضاء من الدانتيل وتنورة طويلة، تبتسم في غرفة مضيئة بنوافذ من الأرض إلى السقف.",
+  "Denisa ببليزر بيج واسع وتنورة بيضاء طويلة تنظر من نافذة عالية في غرفة خافتة الإضاءة بستائر كتان رمادية.",
+  "Denisa ببليزر أسود وحمالة صدر سوداء من الدانتيل بأشرطة وبنطال أسود تستند إلى ستارة رمادية بجانب نافذة في غرفة هادئة.",
+  "Denisa وبليزر أسود ينزلق عن كتفيها فوق حمالة صدر سوداء من الدانتيل، عيناها مغمضتان وجسدها مائل جانبًا في ضوء نافذة خافت.",
+  "صورة مقربة لـ Denisa بعينين مغمضتين وذراع مطوية على صدرها بحمالة صدر سوداء من الدانتيل بأشرطة، وضوء ناعم من نافذة بستارة.",
+  "Denisa ترفع ذراعًا فوق رأسها بحمالة صدر سوداء من الدانتيل بأشرطة وتنظر من النافذة بجانب رف كتب أبيض."
+ ]
+};
+
 function buildImageList(session, count) {
   const imgs = [];
   for (let i = 1; i <= count; i++) {
@@ -1370,6 +1387,7 @@ function showImage(idx) {
   lbImg.classList.add('fading');
   setTimeout(() => {
     lbImg.src = currentImages[idx];
+    lbImg.alt = ((vsAlts[currentSession] || [])[idx]) || (currentName + ' - Photoczaro');
     lbImg.classList.remove('fading');
   }, 150);
   lbCounter.textContent = `${idx + 1} / ${currentImages.length}`;
@@ -1381,6 +1399,7 @@ function showImage(idx) {
 function openLightbox(session, name, count) {
   lastFocusedEl = document.activeElement;
   currentName = name;
+  currentSession = session;
   currentImages = buildImageList(session, count);
   lbSessionName.textContent = name;
   lbThumbs.innerHTML = '';
@@ -1388,7 +1407,7 @@ function openLightbox(session, name, count) {
     const t = document.createElement('img');
     t.className = 'lb-thumb' + (i === 0 ? ' active' : '');
     t.src = src;
-    t.alt = '';
+    t.alt = ((vsAlts[session] || [])[i]) || '';
     t.addEventListener('click', () => showImage(i));
     lbThumbs.appendChild(t);
   });

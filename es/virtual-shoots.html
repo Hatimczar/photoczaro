@@ -854,12 +854,12 @@ ym(97013408, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, 
       </div>
     </div>
 
-    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="8">
+    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="10">
       <img height="800" width="600" src="/images/virtual-shoots/denisa.webp" alt="Denisa: una mujer con una camisa blanca abierta y falda larga junto a una ventana con cortinas translúcidas." loading="lazy">
       <div class="vs-item-overlay">
         <div class="vs-item-name">Denisa</div>
         <div class="vs-item-meta">
-          <div class="vs-item-count">8 imágenes</div>
+          <div class="vs-item-count">10 imágenes</div>
         </div>
       </div>
     </div>
@@ -1268,6 +1268,7 @@ const lbThumbs = document.getElementById('lb-thumbs');
 let currentImages = [];
 let currentIdx = 0;
 let currentName = '';
+let currentSession = '';
 let lastFocusedEl = null;
 
 // Anonymous, order-based identifiers for analytics only, never the client's name.
@@ -1286,6 +1287,22 @@ const vsAnonSessionIds = {
   'kiana-pinup': 'session_12'
 };
 
+// Descriptive alt text for gallery frames (SEO / GEO / AEO), per session.
+const vsAlts = {
+ "denisa": [
+  "Denisa durante una sesión virtual de Photoczaro: una mujer con camisa blanca de lino abierta y falda larga blanca, con un brazo sobre la cabeza, junto a un gran ventanal con cortinas grises.",
+  "Denisa con camisa de lino blanca y pantalón ancho blanco, mirando a cámara con una mano sobre el cristal de una puerta de balcón con luz natural suave.",
+  "Denisa de espaldas, con la camisa blanca cayendo de un hombro y una falda larga blanca, mirando por encima del hombro junto a un gran ventanal, descalza sobre suelo de madera clara.",
+  "Denisa con lencería roja de encaje, apoyada tras una cortina translúcida gris con los ojos cerrados, brazo y pierna tatuados iluminados por luz suave de ventana.",
+  "Denisa descalza con una camisa blanca holgada sobre un bralette de encaje blanco y una falda larga, sonriendo en una sala luminosa con ventanales de suelo a techo.",
+  "Denisa con un blazer beige oversize y falda larga blanca, mirando por una ventana alta en una habitación tenue y evocadora con cortinas de lino grises.",
+  "Denisa con blazer negro, sujetador de encaje con tiras negro y pantalón negro, apoyada en una cortina gris junto a una ventana en una habitación tranquila.",
+  "Denisa con un blazer negro deslizándose de los hombros sobre un sujetador de encaje negro, con los ojos cerrados y de perfil, con poca luz de ventana.",
+  "Retrato de primer plano de Denisa con los ojos cerrados y un brazo cruzado sobre el pecho, con bralette de encaje negro con tiras, luz suave de una ventana con cortina.",
+  "Denisa con un brazo levantado sobre la cabeza, con bralette de encaje negro con arnés, mirando por la ventana junto a una estantería blanca."
+ ]
+};
+
 function buildImageList(session, count) {
   const imgs = [];
   for (let i = 1; i <= count; i++) {
@@ -1299,6 +1316,7 @@ function showImage(idx) {
   lbImg.classList.add('fading');
   setTimeout(() => {
     lbImg.src = currentImages[idx];
+    lbImg.alt = ((vsAlts[currentSession] || [])[idx]) || (currentName + ' - Photoczaro');
     lbImg.classList.remove('fading');
   }, 150);
   lbCounter.textContent = `${idx + 1} / ${currentImages.length}`;
@@ -1310,6 +1328,7 @@ function showImage(idx) {
 function openLightbox(session, name, count) {
   lastFocusedEl = document.activeElement;
   currentName = name;
+  currentSession = session;
   currentImages = buildImageList(session, count);
   lbSessionName.textContent = name;
   lbThumbs.innerHTML = '';
@@ -1317,7 +1336,7 @@ function openLightbox(session, name, count) {
     const t = document.createElement('img');
     t.className = 'lb-thumb' + (i === 0 ? ' active' : '');
     t.src = src;
-    t.alt = '';
+    t.alt = ((vsAlts[session] || [])[i]) || '';
     t.addEventListener('click', () => showImage(i));
     lbThumbs.appendChild(t);
   });

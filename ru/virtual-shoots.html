@@ -854,12 +854,12 @@ ym(97013408, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, 
       </div>
     </div>
 
-    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="8">
+    <div class="vs-item reveal" data-session="denisa" data-name="Denisa" data-count="10">
       <img height="800" width="600" src="/images/virtual-shoots/denisa.webp" alt="Denisa: женщина в белой расстёгнутой рубашке и длинной юбке у окна с прозрачными шторами." loading="lazy">
       <div class="vs-item-overlay">
         <div class="vs-item-name">Denisa</div>
         <div class="vs-item-meta">
-          <div class="vs-item-count">8 изображений</div>
+          <div class="vs-item-count">10 изображений</div>
         </div>
       </div>
     </div>
@@ -1268,6 +1268,7 @@ const lbThumbs = document.getElementById('lb-thumbs');
 let currentImages = [];
 let currentIdx = 0;
 let currentName = '';
+let currentSession = '';
 let lastFocusedEl = null;
 
 // Anonymous, order-based identifiers for analytics only, never the client's name.
@@ -1286,6 +1287,22 @@ const vsAnonSessionIds = {
   'kiana-pinup': 'session_12'
 };
 
+// Descriptive alt text for gallery frames (SEO / GEO / AEO), per session.
+const vsAlts = {
+ "denisa": [
+  "Denisa на виртуальной съёмке Photoczaro: женщина в расстёгнутой белой льняной рубашке и длинной белой юбке, одна рука поднята над головой, у высокого окна с серыми шторами.",
+  "Denisa в белой льняной рубашке и свободных белых брюках смотрит в камеру, одной рукой касаясь стекла балконной двери в мягком дневном свете.",
+  "Denisa со спины: белая рубашка соскальзывает с плеча, длинная белая юбка, взгляд через плечо у большого окна, босиком на светлом деревянном полу.",
+  "Denisa в красном кружевном белье опирается на полупрозрачную серую штору с закрытыми глазами, татуированные рука и нога освещены мягким светом из окна.",
+  "Denisa босиком в свободной белой рубашке поверх белого кружевного бралетта и в длинной юбке улыбается в светлой комнате с панорамными окнами.",
+  "Denisa в бежевом пиджаке оверсайз и длинной белой юбке смотрит в высокое окно в полутёмной атмосферной комнате с серыми льняными шторами.",
+  "Denisa в чёрном пиджаке, чёрном кружевном бюстгальтере с ремешками и чёрных брюках опирается на серую штору у окна в тихой комнате.",
+  "Denisa с чёрным пиджаком, сползающим с плеч поверх чёрного кружевного бюстгальтера, с закрытыми глазами, вполоборота в неярком свете окна.",
+  "Крупный портрет Denisa с закрытыми глазами и рукой, скрещённой на груди, в чёрном кружевном бралетте с ремешками, мягкий свет из окна со шторой.",
+  "Denisa с рукой, поднятой над головой, в чёрном кружевном бралетте с ремешками смотрит в окно рядом с белым стеллажом."
+ ]
+};
+
 function buildImageList(session, count) {
   const imgs = [];
   for (let i = 1; i <= count; i++) {
@@ -1299,6 +1316,7 @@ function showImage(idx) {
   lbImg.classList.add('fading');
   setTimeout(() => {
     lbImg.src = currentImages[idx];
+    lbImg.alt = ((vsAlts[currentSession] || [])[idx]) || (currentName + ' - Photoczaro');
     lbImg.classList.remove('fading');
   }, 150);
   lbCounter.textContent = `${idx + 1} / ${currentImages.length}`;
@@ -1310,6 +1328,7 @@ function showImage(idx) {
 function openLightbox(session, name, count) {
   lastFocusedEl = document.activeElement;
   currentName = name;
+  currentSession = session;
   currentImages = buildImageList(session, count);
   lbSessionName.textContent = name;
   lbThumbs.innerHTML = '';
@@ -1317,7 +1336,7 @@ function openLightbox(session, name, count) {
     const t = document.createElement('img');
     t.className = 'lb-thumb' + (i === 0 ? ' active' : '');
     t.src = src;
-    t.alt = '';
+    t.alt = ((vsAlts[session] || [])[i]) || '';
     t.addEventListener('click', () => showImage(i));
     lbThumbs.appendChild(t);
   });

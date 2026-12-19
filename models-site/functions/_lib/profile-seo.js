@@ -14,7 +14,7 @@ export function profileDescription(model) {
   const city = (model.location || "").split(",")[0].trim() || "the UAE";
   const gender = (model.categories || [])[0] === "men" ? "male" : "female";
   const bits = [`${model.name} is a ${gender} model based in ${city}, UAE.`];
-  const stats = [model.height, model.hair && `${model.hair} hair`, model.eyes && `${model.eyes} eyes`].filter(Boolean);
+  const stats = [model.height, model.hair && `${String(model.hair).toLowerCase()} hair`, model.eyes && `${String(model.eyes).toLowerCase()} eyes`].filter(Boolean);
   if (stats.length) bits.push(stats.join(", ") + ".");
   const langs = (model.languages || []).filter(Boolean);
   if (langs.length) bits.push(`Speaks ${langs.join(", ")}.`);

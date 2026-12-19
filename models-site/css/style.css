@@ -555,6 +555,11 @@ button.cta-btn { font-family: inherit; border-width: 1px; }
   background: rgba(255,255,255,0.02); font-size: 0.88rem; color: #cfcac2; line-height: 1.9;
 }
 .prose-card strong { margin-right: 6px; }
+.legal-notice { margin: 20px 0 0; }
+.legal-notice:empty { display: none; }
+/* English-only legal text shown inside a right-to-left page keeps its own direction; the label and notice follow the page. */
+html.rtl .prose[data-legal-en] { direction: ltr; text-align: left; }
+html.rtl .prose[data-legal-en] .eyebrow, html.rtl .prose[data-legal-en] .legal-notice { direction: rtl; text-align: right; }
 .toc {
   margin: 28px 0; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
 }

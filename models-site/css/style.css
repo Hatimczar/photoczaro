@@ -920,3 +920,14 @@ html[dir="rtl"] a[href^="mailto:"], html[dir="rtl"] a[href^="tel:"] { direction:
 @media (max-width: 768px) {
   .footer-bottom a { padding: 14px 6px; min-height: 44px; }
 }
+
+/* ---------- Cursor spotlight + glare on model cards (desktop pointers) ---------- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .model-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.35s ease; border-radius: inherit;
+    background:
+      radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(232,213,163,0.18), transparent 60%),
+      linear-gradient(105deg, transparent calc(var(--gx, 50%) - 14%), rgba(255,255,255,0.09) var(--gx, 50%), transparent calc(var(--gx, 50%) + 14%));
+  }
+  .model-card:hover::after { opacity: 1; }
+}

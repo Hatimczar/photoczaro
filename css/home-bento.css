@@ -213,3 +213,40 @@ body .lang-switch-menu a, body .nav-more-menu a, body .lang-switch-menu-item { b
 /* Reviews: author line pinned to the card bottom so short quotes line up with long ones */
 .review-card .review-text { flex: 1 1 auto; }
 .review-card .review-author { margin-top: auto; }
+
+/* ===== Published-in strip (logo loop) ===== */
+.strip-pubs { display: flex; align-items: center; padding: 22px 0; }
+.strip-pubs .strip-label { flex: none; position: relative; z-index: 2; padding: 0 clamp(14px, 3vw, 34px); font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--grey, #8a8680); white-space: nowrap; }
+.strip-pubs .strip-track { flex: 1 1 auto; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.strip-pubs .strip-inner { animation-duration: 55s; }
+.strip-pubs .strip-inner span { font-size: clamp(18px, 2vw, 24px); letter-spacing: 0.12em; color: rgba(245,240,235,0.82); margin: 0 clamp(22px, 3vw, 40px); }
+.strip-pubs .strip-inner span::before { margin-right: clamp(22px, 3vw, 40px); color: var(--gold, #c9a96e); }
+.strip-pubs:hover .strip-inner { animation-play-state: paused; }
+@media (max-width: 640px) { .strip-pubs .strip-label { padding: 0 12px; letter-spacing: 0.14em; } }
+html[dir="rtl"] .strip-pubs .strip-inner { animation-direction: reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .strip-pubs .strip-track { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .strip-pubs .strip-inner { animation: none !important; }
+}
+
+/* ===== Hero shimmer ("czaro") ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title em {
+    background: linear-gradient(105deg, var(--gold-light, #e8d5a3) 38%, #fffaf0 50%, var(--gold-light, #e8d5a3) 62%);
+    background-size: 250% 100%; background-position: 120% 0;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+    animation: czaroShine 7s ease-in-out 2.2s infinite;
+  }
+  @keyframes czaroShine { 0%, 55% { background-position: 120% 0; } 100% { background-position: -20% 0; } }
+}
+
+/* ===== Cursor spotlight + glare on cards (desktop pointers) ===== */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gallery-item::after, .magazine-card::after {
+    content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.35s ease;
+    background:
+      radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(232,213,163,0.20), transparent 60%),
+      linear-gradient(105deg, transparent calc(var(--gx, 50%) - 14%), rgba(255,255,255,0.10) var(--gx, 50%), transparent calc(var(--gx, 50%) + 14%));
+  }
+  .gallery-item:hover::after, .magazine-card:hover::after { opacity: 1; }
+}

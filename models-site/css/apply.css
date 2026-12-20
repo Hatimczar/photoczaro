@@ -4,14 +4,14 @@
 .apply-gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .apply-gallery-remove {
   position: absolute; top: 4px; right: 4px; background: rgba(10,10,10,0.75); color: var(--white);
-  border: none; border-radius: 4px; font-size: 11px; padding: 2px 6px; cursor: pointer; z-index: 2;
+  border: none; border-radius: 4px; font-size: 12px; padding: 2px 6px; cursor: pointer; z-index: 2;
 }
 .apply-gallery-add {
   width: 90px; height: 110px; border-radius: 5px; border: 1px dashed rgba(255,255,255,0.15);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
   color: var(--grey); font-size: 22px; cursor: pointer; position: relative; background: var(--dark-2);
 }
-.apply-gallery-add-label { font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
+.apply-gallery-add-label { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
 .apply-gallery-add input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .apply-gallery-item, .apply-gallery-add { border-radius: 14px; }
 .unit-toggle-field { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 28px; padding: 14px 18px; background: var(--dark-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 4px; }
@@ -21,7 +21,7 @@
 .unit-toggle-btn.active { background: var(--gold); color: var(--dark); }
 .unit-toggle-btn:not(.active):hover { color: var(--gold-light); }
 .unit-toggle-field { border-radius: var(--radius-sm); background: var(--tile-2); }
-.unit-suffix { text-transform: none; opacity: 1; color: #b3ada4; font-size: 10px; letter-spacing: 0.02em; }
+.unit-suffix { text-transform: none; opacity: 1; color: #b3ada4; font-size: 11px; letter-spacing: 0.02em; }
 .measurements-hint { color: var(--grey); font-size: 0.85rem; margin: 4px 0 14px; }
 .measure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 18px 20px; }
 
@@ -30,7 +30,7 @@
 .apply-eligibility { margin: 24px 0 20px; padding: 20px 22px; }
 .apply-eligibility ul { margin: 0; padding-left: 20px; color: #cfcac2; line-height: 1.8; font-size: 0.9rem; }
 .apply-process { margin: 0 0 32px; }
-.apply-process-title { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-family: inherit; font-weight: 500; font-style: normal; margin: 0 0 12px; }
+.apply-process-title { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); font-family: inherit; font-weight: 500; font-style: normal; margin: 0 0 12px; }
 .apply-steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
 .apply-steps li { counter-increment: step; position: relative; padding: 14px 16px 14px 48px; background: var(--tile); border: 1px solid var(--tile-border); border-radius: var(--radius-sm); color: #cfcac2; font-size: 0.86rem; line-height: 1.55; }
 .apply-steps li::before { content: counter(step); position: absolute; left: 14px; top: 14px; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: var(--dark); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
@@ -58,7 +58,7 @@
 .size-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 118px); gap: 8px; }
 
 fieldset.choice-group { border: 0; padding: 0; margin: 0; min-width: 0; }
-.choice-group legend { padding: 0; margin-bottom: 8px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); }
+.choice-group legend { padding: 0; margin-bottom: 8px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); }
 .choice-row { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .form-field .choice { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; letter-spacing: 0; text-transform: none; color: #cfcac2; min-height: 36px; cursor: pointer; }
 .choice input, .form-checkbox input { width: auto; flex: none; accent-color: #c9a96e; }
@@ -73,7 +73,7 @@ fieldset.choice-group { border: 0; padding: 0; margin: 0; min-width: 0; }
 .photo-slot { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; background: var(--tile-2); min-width: 0; }
 .photo-example { width: 64px; height: auto; aspect-ratio: 3 / 4; flex: none; border-radius: 10px; }
 .photo-slot-body { position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
-.photo-slot-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); }
+.photo-slot-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); }
 .photo-preview { display: flex; flex-direction: column; gap: 6px; }
 .photo-preview img { width: 100%; max-height: 240px; object-fit: contain; background: var(--dark-2); border-radius: 12px; display: block; }
 .photo-meta { font-size: 0.74rem; color: var(--grey); overflow-wrap: anywhere; }
@@ -119,7 +119,7 @@ fieldset.choice-group { border: 0; padding: 0; margin: 0; min-width: 0; }
 
 /* ---------- Step-by-step flow (apply.js adds .js-steps; without JS the form stays one page) ---------- */
 .apply-stepper { margin: 0 0 26px; scroll-margin-top: 96px; }
-.apply-step-count { margin: 0 0 10px; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+.apply-step-count { margin: 0 0 10px; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
 .apply-step-bar { height: 4px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
 .apply-step-bar span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(to right, var(--gold), var(--gold-light)); transition: width 0.35s var(--ease); }
 form.js-steps .apply-section:not(.is-active) { display: none; }

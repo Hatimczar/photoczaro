@@ -85,3 +85,14 @@ body:has(.mobile-menu-overlay.open) .sticky-mobile-cta { visibility: hidden; opa
   body nav .nav-back-group .nav-back { font-size: 9px !important; letter-spacing: 0.14em; line-height: 1.35; text-align: right; gap: 6px; justify-content: flex-end; flex: 0 1 auto; min-width: 0; }
   body nav .nav-back-group .nav-back::before { content: '←'; margin: 0; }
 }
+
+/* UX pass (Dec 2026): fit the full menu on one phone screen instead of scrolling past 11 giant rows. */
+@media (max-width: 768px) {
+  body .mobile-menu-overlay { padding: 76px 28px 18px; }
+  body .mobile-menu-nav a { padding: clamp(5px, 0.9vh, 11px) 0; align-items: center; }
+  body .mobile-menu-nav a::before { padding-top: 0; font-size: 11px; }
+  body .mobile-menu-nav .menu-link-text { font-size: clamp(22px, 3.7vh, 38px); }
+  body .mobile-menu-socials a { font-size: 12px; }
+  body .mobile-menu-socials { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px 6px; max-width: 60%; }
+  body .mobile-menu-socials a { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; }
+}

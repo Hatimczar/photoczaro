@@ -196,3 +196,16 @@ body .lang-switch-menu a, body .nav-more-menu a, body .lang-switch-menu-item { b
     corner-shape: squircle;
   }
 }
+
+
+/* ===== UX pass (Dec 2026): 12px type floor, comfortable tap targets ===== */
+.cta-btn, .proof-tab, .review-author, .project-count, .project-eyebrow, .magazine-pub, .stat-label,
+.footer-copy, .mag-more-btn, .sticky-mobile-cta a, .model-toggle, .post-tag, .post-category,
+.blog-card-category, .blog-card-date, .read-next-label, .read-next-card-tag, .read-next-cat { font-size: 12px; }
+.section-number { font-size: 14px; }
+@media (max-width: 768px) {
+  [style*="font-size:9px"], [style*="font-size: 9px"], [style*="font-size:10px"], [style*="font-size: 10px"] { font-size: 12px !important; }
+  .post-share span, .post-share-label, .wm-trust-list span, .vs-trust-list span, .model-toggle em[style] { font-size: 12px !important; }
+  .mag-stories a, .project-service-link a, .mb-guides a { display: inline-block; padding: 10px 4px; line-height: 1.4; }
+  footer a.footer-copy { display: inline-block; padding: 12px 6px; }
+}

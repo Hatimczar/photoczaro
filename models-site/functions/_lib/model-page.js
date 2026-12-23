@@ -42,7 +42,8 @@ async function buildModelPage({ request, env }, lang, slug) {
   if (env.ROSTER_KV && slug && /^[a-z0-9-]+$/.test(slug)) {
     record = await env.ROSTER_KV.get(`model:${slug}`, { type: "json" });
   }
-  if (!record || !record.published || record.archived) {
+  // A visiting model whose stay has ended is off the public roster (see loadPublishedModels).
+  if (!record || !record.published || record.archived || (record.presence === "visiting" && !Render.visitInfo(record))) {
     // Unknown or unpublished profile: a real 404 that search engines drop,
     // instead of the template answering 200 with an empty page.
     const gone = new HTMLRewriter()

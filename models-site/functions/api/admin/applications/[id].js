@@ -109,6 +109,9 @@ export async function onRequestPost({ request, env, params }) {
       newFace: true,
       featured: false,
       location: record.uaeCity ? Render.canonicalLocation(record.uaeCity) : "UAE",
+      presence: record.presence === "visiting" ? "visiting" : "resident",
+      visitFrom: record.presence === "visiting" ? record.visitFrom || "" : "",
+      visitTo: record.presence === "visiting" ? record.visitTo || "" : "",
       height: record.height ? `${record.height} ${measurementUnit}` : "",
       measurementUnit,
       bust: record.bust || "",
@@ -130,7 +133,9 @@ export async function onRequestPost({ request, env, params }) {
       swatch: ["#2b2621", "#14120f"],
       images,
       seoTitle: `${record.professionalName} | Photoczaro Models Dubai`,
-      seoDescription: `${record.professionalName}, a Photoczaro Models roster talent based in the UAE.`,
+      seoDescription: record.presence === "visiting"
+        ? `${record.professionalName}, a Photoczaro Models roster talent visiting the UAE.`
+        : `${record.professionalName}, a Photoczaro Models roster talent based in the UAE.`,
       sourceApplicationId: record.id,
       // Private onboarding data: never part of the public allowlist
       // (functions/_lib/public-model.js). Sizes are labels in the system the

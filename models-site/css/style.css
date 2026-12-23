@@ -416,6 +416,9 @@ button.cta-btn { font-family: inherit; border-width: 1px; }
 .model-card-badge.sample-badge {
   border: 1px dashed rgba(245,240,235,0.45); color: rgba(245,240,235,0.75); background: rgba(10,10,10,0.75);
 }
+/* Visiting models: one gold line under the name ("Visiting 28 Dec – 4 Jan"). A line, not a photo badge,
+   so it never competes with the shortlist heart on a narrow card. */
+.model-card-visit { margin-top: 4px; font-size: 0.8rem; line-height: 1.35; color: var(--gold-light); letter-spacing: 0.02em; }
 .profile-sample-notice {
   display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding: 12px 16px;
   border: 1px dashed rgba(245,240,235,0.3); background: rgba(245,240,235,0.03); font-size: 0.8rem;

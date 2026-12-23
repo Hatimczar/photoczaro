@@ -27,7 +27,7 @@
   const WEBP_QUALITY = 0.92; // visually lossless for photographs
   const PHOTO_SLOTS = ["headshot", "fullFront", "fullSide", "facialProfile"];
   const FILE_FIELDS = PHOTO_SLOTS.concat(["portfolioFile"]);
-  const CONFIRMS = ["ageConfirm", "residencyConfirm", "accuracyConfirm", "privacyConsent", "termsConsent"];
+  const CONFIRMS = ["ageConfirm", "residencyConfirm", "visitConfirm", "accuracyConfirm", "privacyConsent", "termsConsent"];
   const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
   function t(key, vars) {
@@ -437,6 +437,31 @@
     clothingLabel.textContent = t(key);
   }
   categoryField.addEventListener("change", applyCategory);
+
+  /* ---------- Based in the UAE, or visiting (conditional fields) ---------- */
+
+  const visitDetails = document.getElementById("visit-details");
+  const residencyItem = document.getElementById("residency-confirm-item");
+  const visitItem = document.getElementById("visit-confirm-item");
+  const visitFrom = document.getElementById("visit-from");
+  const visitTo = document.getElementById("visit-to");
+  function applyPresence() {
+    const checked = form.querySelector('input[name="presence"]:checked');
+    const visiting = !!checked && checked.value === "visiting";
+    visitDetails.hidden = !visiting;
+    visitDetails.querySelectorAll("input").forEach((input) => { input.disabled = !visiting; });
+    visitItem.hidden = !visiting;
+    visitItem.querySelector("input").disabled = !visiting;
+    residencyItem.hidden = visiting;
+    residencyItem.querySelector("input").disabled = visiting;
+    if (!visiting) { visitItem.querySelector("input").checked = false; }
+    else { residencyItem.querySelector("input").checked = false; }
+  }
+  const todayLocal = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  visitTo.min = todayLocal();
+  visitFrom.addEventListener("change", () => { if (visitFrom.value) visitTo.min = visitFrom.value > todayLocal() ? visitFrom.value : todayLocal(); });
+  form.querySelectorAll('input[name="presence"]').forEach((r) => r.addEventListener("change", applyPresence));
+  applyPresence();
 
   /* ---------- Existing representation (conditional fields) ---------- */
 

@@ -8,7 +8,7 @@ import Render from "../../../../js/render.js";
 // in a bulk save.
 const EDITABLE_FIELDS = [
   "name", "status", "categories", "subcategories", "newFace", "featured",
-  "location", "height", "measurementUnit", "bust", "waist", "hips", "neck", "chest",
+  "location", "presence", "visitFrom", "visitTo", "height", "measurementUnit", "bust", "waist", "hips", "neck", "chest",
   "sleeve", "inseam", "measurements",
   "shoeSize", "shoeSystem", "clothingSize", "clothingSystem", "trouserSize", "trouserSystem", "hair", "eyes", "languages", "skills",
   "displayOrder", "swatch", "seoTitle", "seoDescription",
@@ -59,6 +59,19 @@ export async function onRequestPut({ request, env, params }) {
   // One stored spelling per city ("Dubai, UAE"), whatever was typed, so the
   // roster's location filter and the profile pages always agree.
   if ("location" in body) model.location = Render.canonicalLocation(body.location);
+  // Based in the UAE (default) or visiting for a dated stay. Dates are kept only for a visit.
+  if ("presence" in body || "visitFrom" in body || "visitTo" in body) {
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    model.presence = model.presence === "visiting" ? "visiting" : "resident";
+    if (model.presence === "visiting") {
+      if (!day.test(String(model.visitFrom || "")) || !day.test(String(model.visitTo || "")) || model.visitTo < model.visitFrom) {
+        return json({ error: "A visiting model needs an arrival date and a departure date, and the departure cannot be before the arrival." }, 400);
+      }
+    } else {
+      model.visitFrom = "";
+      model.visitTo = "";
+    }
+  }
   model.updatedAt = new Date().toISOString();
   pushHistory(model, { action: "edited", actor, at: model.updatedAt });
 

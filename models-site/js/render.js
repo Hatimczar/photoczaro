@@ -57,6 +57,34 @@
   /* Default translator for server-side rendering: English fallbacks. */
   const identityT = (key, fallback) => fallback;
 
+  /* ---------- Visiting models ---------- */
+  /* A model is either based in the UAE (the default) or visiting for a dated
+     window. UAE time is UTC+4 all year, so "today" is computed from that. */
+  const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+  const todayUae = () => new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
+  /* { from, to } while the visit has not ended; null for residents, bad dates
+     and visits that are over. */
+  function visitInfo(m, today) {
+    if (!m || m.presence !== "visiting") return null;
+    const from = String(m.visitFrom || ""), to = String(m.visitTo || "");
+    if (!ISO_DAY.test(from) || !ISO_DAY.test(to) || to < from) return null;
+    return to < (today || todayUae()) ? null : { from, to };
+  }
+  /* "12 to 25 Jan" in the page language (digits stay Latin in Arabic). */
+  function visitDates(v, lang) {
+    const loc = !lang || lang === "en" ? "en-GB" : lang === "ar" ? "ar-AE-u-nu-latn" : lang;
+    const d = (iso) => new Date(iso + "T00:00:00Z");
+    try {
+      const f = new Intl.DateTimeFormat(loc, { day: "numeric", month: "short", timeZone: "UTC" });
+      if (v.from === v.to) return f.format(d(v.from));
+      // Same month: "21-29 Dec". Different months (even across New Year): "28 Dec - 4 Jan", no years, to keep the badge short.
+      if (v.from.slice(0, 7) === v.to.slice(0, 7) && typeof f.formatRange === "function") return f.formatRange(d(v.from), d(v.to));
+      // Non-breaking spaces keep each date (and the dash) together if the line has to wrap.
+      return (f.format(d(v.from)) + " –").replace(/ /g, "\u00A0") + " " + f.format(d(v.to)).replace(/ /g, "\u00A0");
+    } catch (e) { return v.from + " - " + v.to; }
+  }
+  const pageLang = (opts) => (opts && opts.lang) || (typeof document !== "undefined" && document.documentElement && document.documentElement.lang) || "en";
+
   function cityLabel(m, t) {
     const city = canonicalCity(m.location);
     if (city) return `<span data-i18n="${cityKey(city)}">${esc(t(cityKey(city), city))}</span>`;
@@ -66,14 +94,14 @@
   /* alt text states the actual subject and city, never a blanket "Dubai model". */
   function altAttrs(m, kind, n, t) {
     const city = canonicalCity(m.location) || "UAE";
-    const keys = { based: "alt.modelBasedIn", front: "alt.fullFront", side: "alt.fullSide", photo: "alt.portfolioPhoto" };
+    const keys = { based: visitInfo(m) ? "alt.modelVisiting" : "alt.modelBasedIn", front: "alt.fullFront", side: "alt.fullSide", photo: "alt.portfolioPhoto" };
     const fallbacks = {
       based: "{name}, model based in {city}",
       front: "{name}, full-length front photo",
       side: "{name}, full-length side photo",
       photo: "{name}, portfolio photo {n}",
     };
-    const text = String(t(keys[kind], fallbacks[kind]))
+    const text = String(t(keys[kind], kind === "based" && visitInfo(m) ? "{name}, model visiting {city}" : fallbacks[kind]))
       .replace("{name}", m.name).replace("{city}", t(cityKey(city), city)).replace("{n}", String(n || ""));
     const vars = JSON.stringify({ name: m.name, city, n: n || "" });
     return `alt="${esc(text)}" data-i18n-alt="${keys[kind]}" data-alt-vars="${esc(vars)}"`;
@@ -161,6 +189,7 @@
         <div class="model-card-info">
           <h2>${esc(m.name)}</h2>
           <div class="model-card-meta">${meta.join(" · ")}</div>
+          ${visitInfo(m) ? `<div class="model-card-visit"><span data-i18n="visit.badge" data-i18n-vars="${esc(JSON.stringify({ dates: visitDates(visitInfo(m), pageLang(opts)) }))}">${esc(t("visit.badge", "Visiting {dates}").replace("{dates}", visitDates(visitInfo(m), pageLang(opts))))}</span></div>` : ""}
         </div>
       </a>`;
   }
@@ -184,6 +213,8 @@
     if (f.category) out = out.filter((m) => m.categories.includes(f.category));
     if (f.subcategory) out = out.filter((m) => m.subcategories.includes(f.subcategory));
     if (f.location) out = out.filter((m) => canonicalCity(m.location) === canonicalCity(f.location));
+    if (f.presence === "visiting") out = out.filter((m) => visitInfo(m));
+    else if (f.presence === "resident") out = out.filter((m) => !visitInfo(m));
     if (f.newFace) out = out.filter((m) => m.newFace);
     if (f.height) {
       const [min, max] = String(f.height).split("-").map(Number);
@@ -240,7 +271,10 @@
     const lc = lang && lang !== "en";
     const sep = lang === "ar" ? "، " : ", ";
     const base = { name: model.name, city: cityName };
-    const intro = fillTpl(t("meta.intro." + gender, gender === "men" ? "{name} is a male model based in {city}, UAE." : "{name} is a female model based in {city}, UAE."), base);
+    const visit = visitInfo(model);
+    const intro = visit
+      ? fillTpl(t("meta.intro.visiting." + gender, gender === "men" ? "{name} is a male model visiting {city}, UAE ({dates})." : "{name} is a female model visiting {city}, UAE ({dates})."), Object.assign({ dates: visitDates(visit, lang) }, base))
+      : fillTpl(t("meta.intro." + gender, gender === "men" ? "{name} is a male model based in {city}, UAE." : "{name} is a female model based in {city}, UAE."), base);
     const title = fillTpl(t("meta.title." + gender, gender === "men" ? "{name}, male model in {city} | Photoczaro Models" : "{name}, female model in {city} | Photoczaro Models"), base);
     const stats = [];
     const hm = /^(\d+(?:\.\d+)?)\s*(cm|in)$/i.exec(String(model.height || "").trim());
@@ -350,7 +384,9 @@
         ${hasValue(model.bio) ? `<p class="profile-bio" lang="en">${esc(String(model.bio).trim())}</p>` : ""}
         <div class="profile-tags">${subs}</div>
         <dl class="profile-stats">
-          ${stat("i-pin", "profile.location", "Location", loc)}
+          ${visitInfo(model)
+            ? stat("i-pin", "profile.visiting", "Visiting the UAE", `${loc} · ${esc(visitDates(visitInfo(model), pageLang(opts)))}`)
+            : stat("i-pin", "profile.location", "Location", loc)}
           ${stat("i-ruler", "profile.height", "Height", model.height ? lengthHtml(model.height, t) : "–")}
           ${measureStats(model, cat)}
           ${model.hair || model.eyes ? stat("i-eye", "profile.hairEyes", "Hair / Eyes", `${model.hair ? vocabHtml("hair", tidy(model.hair), t) : "–"} / ${model.eyes ? vocabHtml("eye", tidy(model.eyes), t) : "–"}`) : ""}
@@ -375,6 +411,7 @@
   return {
     UAE_CITIES, canonicalCity, canonicalLocation, cityKey, esc, tidy,
     mediaHtml, cardHtml, gridHtml, profileHtml, imageUrl, variantKey, GRID_SIZES, FEATURED_SIZES,
+    visitInfo, visitDates, todayUae,
     profileMeta, filterModels, cityOptions, locationOptionsHtml, noMalesPublished, countHtml,
   };
 });

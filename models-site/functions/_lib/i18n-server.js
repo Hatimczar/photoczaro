@@ -53,7 +53,14 @@ export async function translateResponse(context, res, lang) {
     handler: { element(el) { const v = t(el.getAttribute(source)); if (v != null) el.setAttribute(name, v); } },
   });
   const rules = [
-    { selector: "[data-i18n]", handler: { element(el) { const v = t(el.getAttribute("data-i18n")); if (v != null) el.setInnerContent(v); } } },
+    { selector: "[data-i18n]", handler: { element(el) {
+      let v = t(el.getAttribute("data-i18n"));
+      if (v != null) {
+        const raw = el.getAttribute("data-i18n-vars");
+        if (raw) { try { const vars = JSON.parse(raw); v = String(v).replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m)); } catch (e) { /* keep the template */ } }
+        el.setInnerContent(v);
+      }
+    } } },
     { selector: "[data-i18n-html]", handler: { element(el) { const v = t(el.getAttribute("data-i18n-html")); if (v != null) el.setInnerContent(v, { html: true }); } } },
     attr("[data-i18n-placeholder]", "data-i18n-placeholder", "placeholder"),
     attr("[data-i18n-aria-label]", "data-i18n-aria-label", "aria-label"),

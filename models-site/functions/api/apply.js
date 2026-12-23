@@ -48,7 +48,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (typeof v === "string") input[key] = v;
   }
   input.workInterests = form.getAll("workInterests").filter((v) => typeof v === "string");
-  ["ageConfirm", "residencyConfirm", "accuracyConfirm", "privacyConsent", "termsConsent"].forEach((k) => {
+  ["ageConfirm", "residencyConfirm", "visitConfirm", "accuracyConfirm", "privacyConsent", "termsConsent"].forEach((k) => {
     input[k] = form.get(k) === "on";
   });
   const { errors, clean, warnings, flags } = Rules.validateApplication(input, {
@@ -185,6 +185,10 @@ async function store({ form, env, clean, warnings, flags, isNativeSubmit, log })
     skills: clean.skills,
     workInterests: clean.workInterests,
     availability: clean.availability,
+    presence: clean.presence,
+    visitFrom: clean.visitFrom,
+    visitTo: clean.visitTo,
+    homeCountry: clean.homeCountry,
     travelPreference: clean.travelPreference,
     bookingNotes: clean.bookingNotes,
     // Older records carry one combined Instagram/portfolio field; it is kept
@@ -196,7 +200,9 @@ async function store({ form, env, clean, warnings, flags, isNativeSubmit, log })
     showreelUrl: clean.showreelUrl,
     introduction: clean.introduction,
     ageConfirm: true,
-    residencyConfirm: true,
+    // Exactly one of these is true, depending on whether the applicant lives in the UAE or is visiting.
+    residencyConfirm: clean.presence !== "visiting",
+    visitConfirm: clean.presence === "visiting",
     accuracyConfirm: true,
     privacyConsent: true,
     termsConsent: true,

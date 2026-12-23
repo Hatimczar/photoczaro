@@ -51,7 +51,7 @@
   const MAX_LEN = {
     professionalName: 100, legalName: 120, agencyName: 120, representationRestrictions: 300,
     bookingNotes: 600, introduction: 600, hair: 40, eyes: 40, languages: 200, skills: 200,
-    shoeSize: 12, clothingSize: 12, trouserSize: 12, email: 254, telephone: 30,
+    shoeSize: 12, clothingSize: 12, trouserSize: 12, email: 254, telephone: 30, homeCountry: 80,
   };
 
   /* Instagram path segments that are not profiles. */
@@ -189,6 +189,32 @@
       if (!city) errors.uaeCity = "invalid_choice"; else clean.uaeCity = city;
     }
 
+    // Based in the UAE (default) or visiting for a dated stay. A visit needs
+    // both dates; the stay must not already be over and must not end before it starts.
+    const presence = str(input.presence) || "resident";
+    if (!["resident", "visiting"].includes(presence)) errors.presence = "invalid_choice";
+    clean.presence = presence === "visiting" ? "visiting" : "resident";
+    clean.visitFrom = "";
+    clean.visitTo = "";
+    clean.homeCountry = "";
+    if (clean.presence === "visiting") {
+      const today = o.today || new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
+      const day = function (name) {
+        const v = str(input[name]);
+        if (!v) { errors[name] = "required"; return ""; }
+        const d = /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(v + "T00:00:00Z") : null;
+        if (!d || isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v) { errors[name] = "invalid_date"; return ""; }
+        return v;
+      };
+      const from = day("visitFrom");
+      const to = day("visitTo");
+      if (to && to < today) errors.visitTo = "date_past";
+      else if (from && to && to < from) errors.visitTo = "date_order";
+      clean.visitFrom = from;
+      clean.visitTo = to;
+      text("homeCountry", false);
+    }
+
     const by = checkBirthYear(input.birthYear, o.now);
     if (!by.ok) errors.birthYear = by.code;
     else {
@@ -251,7 +277,7 @@
     const reel = normalizeWebUrl(input.showreelUrl);
     if (!reel.ok) errors.showreelUrl = "invalid_url"; else clean.showreelUrl = reel.url;
 
-    ["ageConfirm", "residencyConfirm", "accuracyConfirm", "privacyConsent", "termsConsent"].forEach(function (name) {
+    ["ageConfirm", clean.presence === "visiting" ? "visitConfirm" : "residencyConfirm", "accuracyConfirm", "privacyConsent", "termsConsent"].forEach(function (name) {
       if (!input[name]) errors[name] = "required"; else clean[name] = true;
     });
 

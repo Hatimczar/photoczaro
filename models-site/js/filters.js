@@ -8,6 +8,7 @@
   const fCategory = document.getElementById("f-category");
   const fSubcategory = document.getElementById("f-subcategory");
   const fLocation = document.getElementById("f-location");
+  const fPresence = document.getElementById("f-presence");
   const fHeight = document.getElementById("f-height");
   const fNewFace = document.getElementById("f-newface");
 
@@ -21,6 +22,7 @@
     fCategory.value = params.get("category") || "";
     fSubcategory.value = params.get("subcategory") || "";
     fLocation.value = R_canonical(params.get("location") || "");
+    fPresence.value = ["resident", "visiting"].includes(params.get("presence")) ? params.get("presence") : "";
     fHeight.value = params.get("height") || "";
     fNewFace.checked = params.get("newFace") === "1";
   }
@@ -30,6 +32,7 @@
       category: fCategory.value,
       subcategory: fSubcategory.value,
       location: fLocation.value,
+      presence: fPresence.value,
       height: fHeight.value,
       newFace: fNewFace.checked,
     };
@@ -40,6 +43,7 @@
     if (filters.category) params.set("category", filters.category);
     if (filters.subcategory) params.set("subcategory", filters.subcategory);
     if (filters.location) params.set("location", filters.location);
+    if (filters.presence) params.set("presence", filters.presence);
     if (filters.height) params.set("height", filters.height);
     if (filters.newFace) params.set("newFace", "1");
     const qs = params.toString();
@@ -92,7 +96,7 @@
     window.PhotoczaroShortlist.render();
   }
 
-  [fCategory, fSubcategory, fLocation, fHeight, fNewFace].forEach((el) => {
+  [fCategory, fSubcategory, fLocation, fPresence, fHeight, fNewFace].forEach((el) => {
     el.addEventListener("change", render);
   });
 
@@ -100,6 +104,7 @@
     fCategory.value = "";
     fSubcategory.value = "";
     fLocation.value = "";
+    fPresence.value = "";
     fHeight.value = "";
     fNewFace.checked = false;
     render();

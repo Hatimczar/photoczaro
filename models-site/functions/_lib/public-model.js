@@ -38,6 +38,10 @@ export function toPublicModel(m) {
     newFace: !!m.newFace,
     featured: !!m.featured,
     location: Render.canonicalLocation(m.location),
+    // Visiting models carry their dates; residents carry nothing extra.
+    presence: m.presence === "visiting" ? "visiting" : "resident",
+    visitFrom: m.presence === "visiting" ? clean(m.visitFrom) : "",
+    visitTo: m.presence === "visiting" ? clean(m.visitTo) : "",
     height: clean(m.height),
     measurements: clean(m.measurements),
     measurementUnit: m.measurementUnit === "in" ? "in" : "cm",
@@ -72,6 +76,10 @@ export async function loadPublishedModels(env) {
   const records = await Promise.all(list.keys.map((k) => env.ROSTER_KV.get(k.name, { type: "json" })));
   return records
     .filter((m) => m && m.published && !m.archived)
+    // A visiting model whose stay has ended is not in the UAE any more, so it
+    // drops off the public roster until an admin updates the dates (or sets
+    // the model back to "based in the UAE"). Nothing is deleted.
+    .filter((m) => m.presence !== "visiting" || Render.visitInfo(m))
     .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999))
     .map(toPublicModel);
 }

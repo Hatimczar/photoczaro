@@ -66,6 +66,7 @@ async function buildModelsPage(context, lang) {
     category: q.get("category") || "",
     subcategory: q.get("subcategory") || "",
     location: q.get("location") || "",
+    presence: ["resident", "visiting"].includes(q.get("presence")) ? q.get("presence") : "",
     height: q.get("height") || "",
     newFace: q.get("newFace") === "1",
   };

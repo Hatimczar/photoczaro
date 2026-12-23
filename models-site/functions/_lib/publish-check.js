@@ -2,6 +2,12 @@
 // dedicated publish endpoint (server-side, authoritative) and mirrored by
 // admin/app.js (client-side, so the Publish button can be disabled with a
 // helpful reason before a round trip). Keep the two in sync.
+function visitDatesOk(m) {
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  const today = new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
+  return day.test(m.visitFrom || "") && day.test(m.visitTo || "") && m.visitTo >= m.visitFrom && m.visitTo >= today;
+}
+
 export function publishReadiness(model) {
   const missing = [];
   if (!model.name || !model.name.trim()) missing.push("Name");
@@ -11,6 +17,7 @@ export function publishReadiness(model) {
   const allKeys = [model.images?.headshot, model.images?.fullFront, model.images?.fullSide, ...(model.images?.gallery || [])].filter(Boolean);
   if (allKeys.some((k) => !(model.imageSets && model.imageSets[k] && model.imageSets[k].v))) missing.push("Responsive image versions (open this profile in the admin to generate them)");
   if (!model.location || !model.location.trim()) missing.push("Location");
+  if (model.presence === "visiting" && !visitDatesOk(model)) missing.push("Visit dates (arrival and departure, departure not in the past)");
   if (!model.height || !model.height.trim()) missing.push("Height");
   if (!model.seoTitle || !model.seoTitle.trim()) missing.push("SEO title");
   if (!model.seoDescription || !model.seoDescription.trim()) missing.push("SEO description");

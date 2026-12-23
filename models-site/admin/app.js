@@ -267,6 +267,11 @@
     const allKeys = [model.images?.headshot, model.images?.fullFront, model.images?.fullSide, ...(model.images?.gallery || [])].filter(Boolean);
     if (allKeys.some((k) => !(model.imageSets && model.imageSets[k] && model.imageSets[k].v))) missing.push("Responsive image versions (open this profile to generate them)");
     if (!model.location || !model.location.trim()) missing.push("Location");
+    if (model.presence === "visiting") {
+      const day = /^\d{4}-\d{2}-\d{2}$/;
+      const today = new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
+      if (!(day.test(model.visitFrom || "") && day.test(model.visitTo || "") && model.visitTo >= model.visitFrom && model.visitTo >= today)) missing.push("Visit dates (arrival and departure, departure not in the past)");
+    }
     if (!model.height || !model.height.trim()) missing.push("Height");
     if (!model.seoTitle || !model.seoTitle.trim()) missing.push("SEO title");
     if (!model.seoDescription || !model.seoDescription.trim()) missing.push("SEO description");
@@ -600,6 +605,7 @@
         <div class="admin-field"><label>Email</label><div>${esc(app.email)}</div></div>
         <div class="admin-field"><label>Telephone</label><div>${esc(app.telephone)}</div></div>
         <div class="admin-field"><label>UAE city</label><div>${esc(app.uaeCity)}</div></div>
+        <div class="admin-field"><label>Based in the UAE?</label><div>${app.presence === "visiting" ? `<strong>Visiting</strong>: arrives ${esc(app.visitFrom)}, leaves ${esc(app.visitTo)}${app.homeCountry ? `, lives in ${esc(app.homeCountry)}` : ""}` : "Lives in the UAE"}</div></div>
         <div class="admin-field"><label>Birth year (private)</label><div>${esc(app.birthYear) || "n/a"}</div></div>
         <div class="admin-field"><label>Existing representation</label><div>${isV2 ? repText : "n/a (older form)"}</div></div>
         <div class="admin-field"><label>Experience</label><div>${esc(experienceLabel(app.experience)) || "n/a"}</div></div>
@@ -802,7 +808,9 @@
       <div class="admin-section-title">Stats</div>
       <p class="admin-note">${measureHint}</p>
       <div class="admin-grid">
-        <div class="admin-field"><label for="f-location">Location <span class="admin-required" aria-hidden="true">*</span></label><input id="f-location" list="f-location-cities" value="${esc(model.location)}" aria-required="true" aria-describedby="f-location-hint"><datalist id="f-location-cities">${["Dubai","Abu Dhabi","Al Ain","Sharjah","Ajman","Umm Al Quwain","Ras Al Khaimah","Fujairah"].map((c) => `<option value="${c}, UAE">`).join("")}</datalist><div class="admin-note" id="f-location-hint">Pick a UAE city; spelling is normalised on save (e.g. "Dubaí" becomes "Dubai, UAE").</div></div>
+        <div class="admin-field"><label for="f-location">Location <span class="admin-required" aria-hidden="true">*</span></label><input id="f-location" list="f-location-cities" value="${esc(model.location)}" aria-required="true" aria-describedby="f-location-hint"><datalist id="f-location-cities">${["Dubai","Abu Dhabi","Al Ain","Sharjah","Ajman","Umm Al Quwain","Ras Al Khaimah","Fujairah"].map((c) => `<option value="${c}, UAE">`).join("")}</datalist><div class="admin-note" id="f-location-hint">Pick a UAE city; spelling is normalised on save (e.g. "Dubaí" becomes "Dubai, UAE"). For a visiting model, this is the city they will be in.</div></div>
+        <div class="admin-field"><label for="f-presence">Based or visiting</label><select id="f-presence"><option value="resident" ${model.presence === "visiting" ? "" : "selected"}>Based in the UAE</option><option value="visiting" ${model.presence === "visiting" ? "selected" : ""}>Visiting the UAE (dated)</option></select><div class="admin-note">A visiting model shows a "Visiting" badge with the dates and drops off the public roster the day after the departure date. Nothing is deleted; update the dates or switch back to bring them back.</div></div>
+        <div class="admin-field" id="f-visit-wrap" ${model.presence === "visiting" ? "" : "hidden"}><label for="f-visit-from">Arrival date</label><input id="f-visit-from" type="date" value="${esc(model.visitFrom || "")}"><label for="f-visit-to" style="margin-top:10px">Departure date</label><input id="f-visit-to" type="date" value="${esc(model.visitTo || "")}"></div>
         <div class="admin-field"><label for="f-height">Height <span class="admin-required" aria-hidden="true">*</span></label><input id="f-height" value="${esc(model.height)}" placeholder="e.g. 177 cm" aria-required="true"></div>
         <div class="admin-field"><label for="f-unit">Measurement unit</label>
           <select id="f-unit"><option value="cm" ${model.measurementUnit === "cm" ? "selected" : ""}>cm</option><option value="in" ${model.measurementUnit === "in" ? "selected" : ""}>in</option></select>
@@ -877,6 +885,8 @@
 
     detail.addEventListener("input", () => { state.modelFormDirty = true; });
     detail.addEventListener("change", () => { state.modelFormDirty = true; });
+    const presenceSel = document.getElementById("f-presence");
+    if (presenceSel) presenceSel.addEventListener("change", () => { document.getElementById("f-visit-wrap").hidden = presenceSel.value !== "visiting"; });
 
     document.getElementById("save-model-btn").addEventListener("click", () => saveModel(model.slug));
     document.getElementById("archive-model-btn").addEventListener("click", () => archiveModel(model.slug, model.name));
@@ -1137,6 +1147,9 @@
       featured: document.getElementById("f-featured").checked,
       displayOrder: Number(document.getElementById("f-order").value) || 999,
       location: document.getElementById("f-location").value.trim(),
+      presence: document.getElementById("f-presence").value,
+      visitFrom: document.getElementById("f-presence").value === "visiting" ? document.getElementById("f-visit-from").value : "",
+      visitTo: document.getElementById("f-presence").value === "visiting" ? document.getElementById("f-visit-to").value : "",
       height: document.getElementById("f-height").value.trim(),
       measurementUnit: document.getElementById("f-unit").value,
       measurements: document.getElementById("f-measurements").value.trim(),

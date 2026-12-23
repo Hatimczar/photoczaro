@@ -57,9 +57,15 @@
     function t(key) {
       return Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : fallback[key];
     }
+    /* Text with placeholders: data-i18n-vars='{"dates":"12-25 Jan"}' fills {dates}. */
+    function withVars(v, el) {
+      const raw = el.getAttribute("data-i18n-vars");
+      if (!raw) return v;
+      try { const vars = JSON.parse(raw); return String(v).replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m)); } catch (e) { return v; }
+    }
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const v = t(el.getAttribute("data-i18n"));
-      if (v != null) el.textContent = v;
+      if (v != null) el.textContent = withVars(v, el);
     });
     document.querySelectorAll("[data-i18n-html]").forEach((el) => {
       const v = t(el.getAttribute("data-i18n-html"));

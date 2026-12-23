@@ -446,7 +446,7 @@
     const failCount = (state.failures && state.failures.entries.length) || 0;
     const failRow = `<button type="button" class="admin-row admin-row-failures ${state.showFailures ? "selected" : ""}" id="open-failures">
         <div class="admin-row-title">Failed attempts</div>
-        <div class="admin-row-meta">Last 90 days · no applicant details stored</div>
+        <div class="admin-row-meta">Last 90 days · contact details kept 30 days</div>
         <span class="admin-badge ${failCount ? "rejected" : "approved"}">${failCount ? failCount + " logged" : "none"}</span>
       </button>`;
     if (state.applications.length === 0) {
@@ -484,17 +484,24 @@
       const fields = e.fields ? Object.entries(e.fields).map(([k, v]) => `${esc(k)} <em>(${esc(v)})</em>`).join(", ") : "";
       const rejected = e.rejected ? Object.entries(e.rejected).map(([k, v]) => `${esc(k)}: ${esc(Array.isArray(v) ? v.join("; ") : v)}`).join("<br>") : "";
       const files = (e.files || []).map((x) => `${esc(x.field)} ${esc(x.type || "?")} ${(x.bytes / 1048576).toFixed(1)} MB`).join(", ");
+      const c = e.contact;
+      const contact = c ? [
+        esc(c.name),
+        c.email ? `<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : "",
+        c.telephone ? `<a href="tel:${esc(c.telephone.replace(/[^+\d]/g, ""))}">${esc(c.telephone)}</a>` : "",
+      ].filter(Boolean).join("<br>") : "Not available";
       return `<tr>
         <td>${new Date(e.at).toLocaleString()}</td>
         <td>${esc(FAILURE_LABELS[e.kind] || e.kind)}</td>
         <td>${fields}${rejected}${e.error ? esc(e.error) : ""}${files ? `<div class="admin-failure-files">${files}</div>` : ""}</td>
         <td>${esc(e.country || "")} ${esc((e.userAgent || "").slice(0, 60))}</td>
+        <td>${contact}</td>
       </tr>`;
     }).join("");
     detail.innerHTML = `
       <h2>Failed application attempts</h2>
-      <p class="admin-note">Attempts that did not produce a complete application, kept for 90 days. Only field names, reason codes, file sizes and types are stored: never names, emails, phone numbers or photos.${f.suppressedToday ? ` ${f.suppressedToday} more were not logged today (daily cap reached).` : ""}</p>
-      ${f.entries.length ? `<div class="admin-failure-wrap"><table class="admin-failure-table"><thead><tr><th>When</th><th>What happened</th><th>Details</th><th>Origin</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="admin-empty">No failed attempts recorded.</div>`}`;
+      <p class="admin-note">Attempts that did not produce a complete application, kept for 90 days. Name, email and telephone are kept for 30 days, only if the applicant accepted the privacy notice and confirmed they are 18 or over, and are removed once their application arrives. Use them only to help with the application.${f.suppressedToday ? ` ${f.suppressedToday} more were not logged today (daily cap reached).` : ""}</p>
+      ${f.entries.length ? `<div class="admin-failure-wrap"><table class="admin-failure-table"><thead><tr><th>When</th><th>What happened</th><th>Details</th><th>Origin</th><th>Contact</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<div class="admin-empty">No failed attempts recorded.</div>`}`;
   }
 
   function reviewGalleryImages(app) {

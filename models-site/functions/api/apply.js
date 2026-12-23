@@ -14,7 +14,7 @@ import { json, htmlResponse } from "../_lib/http.js";
 import { validateImageUpload, validatePortfolioUpload } from "../_lib/image-validate.js";
 import Render from "../../js/render.js";
 import Rules from "../../js/apply-rules.js";
-import { logApplyFailure, codesOnly, describeFiles } from "../_lib/apply-log.js";
+import { logApplyFailure, codesOnly, describeFiles, contactFrom, clearContact } from "../_lib/apply-log.js";
 
 const MAX_GALLERY_PHOTOS = 12;
 const EXT_FOR_TYPE = {
@@ -60,7 +60,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     },
   });
   if (Object.keys(errors).length) {
-    await log("validation", { fields: codesOnly(errors), files: describeFiles(form) });
+    await log("validation", { fields: codesOnly(errors), files: describeFiles(form), contact: contactFrom(input, errors, flags) });
     if (isNativeSubmit) return htmlResponse("Please check your application", "Some required details are missing or invalid. Please go back, review the form and try again.", "apply", 400);
     return json({ error: "validation", fields: errors }, 400);
   }
@@ -84,7 +84,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return await store({ form, env, clean, warnings, flags, isNativeSubmit, log });
   } catch (err) {
     console.error("apply failed", err && err.message);
-    await log("server_error", { error: err && err.message, files: describeFiles(form) });
+    await log("server_error", { error: err && err.message, files: describeFiles(form), contact: contactFrom(input, {}, flags) });
     if (env.APPLICATIONS_KV) await env.APPLICATIONS_KV.delete(dedupeKey).catch(() => {});
     return respondError(isNativeSubmit, "Something went wrong saving your application. Please try again.", 500);
   }
@@ -224,6 +224,7 @@ async function store({ form, env, clean, warnings, flags, isNativeSubmit, log })
   } else {
     console.log("roster application (no KV bound):", record);
   }
+  await clearContact(env, clean);
 
   const hasFileErrors = Object.keys(fileErrors).length > 0;
   // The application itself is saved; this just records that photos were left out.

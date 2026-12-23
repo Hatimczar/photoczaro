@@ -4,17 +4,51 @@
  * "applog:", kept for 90 days, so a broken form or a run of rejected photos
  * cannot go unnoticed.
  *
- * Privacy: the log holds NO applicant content. No names, emails, phone
- * numbers, handles or free text, and no file names or contents. It stores
- * which fields failed and why (short codes), file sizes and types, the
- * country the request came from and a trimmed user agent.
+ * Privacy: the log entry holds no applicant content: which fields failed and
+ * why (short codes), file sizes and types, the country the request came from
+ * and a trimmed user agent. No file names or contents, no free text.
+ *
+ * Contact details are kept separately ("applogcontact:") only so a failed
+ * applicant can be helped: name, email and telephone, only when they accepted
+ * the privacy notice and confirmed they are an adult (see contactFrom), for
+ * 30 days, and deleted as soon as their application is received.
  *
  * Volume guard: at most DAILY_CAP entries per day, so a spam run cannot fill
  * the store; entries beyond that only increment a "suppressed" counter.
  */
 const TTL_SECONDS = 90 * 24 * 60 * 60;
 const DAILY_CAP = 300;
+const CONTACT_TTL_SECONDS = 30 * 24 * 60 * 60;
 const short = (v, n) => String(v == null ? "" : v).replace(/[\r\n\t]+/g, " ").slice(0, n);
+
+/* The contact details we may keep for a failed attempt, or undefined.
+   Nothing is kept without the privacy acceptance and the age confirmation, or
+   when the birth year suggests the person may be under 18. */
+export function contactFrom(input, errors = {}, flags = []) {
+  if (!input || !input.privacyConsent || !input.ageConfirm) return undefined;
+  if (errors.birthYear || flags.includes("birth_year_under_18")) return undefined;
+  const email = errors.email ? "" : short(input.email, 160).trim().toLowerCase();
+  const telephone = errors.telephone ? "" : short(input.telephone, 40).trim();
+  if (!email && !telephone) return undefined;
+  return { name: short(input.professionalName || input.legalName, 120).trim(), email, telephone };
+}
+
+// One record per person, keyed by a hash so no detail appears in a key name.
+async function contactKey(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return `applogcontact:${[...new Uint8Array(digest)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("")}`;
+}
+const identifiers = (c) => [String(c.email || "").trim().toLowerCase(), String(c.telephone || "").replace(/\D/g, "")].filter(Boolean);
+
+// The application arrived, so the details held for follow-up are no longer needed.
+export async function clearContact(env, contact) {
+  try {
+    if (!env.APPLICATIONS_KV) return;
+    for (const id of identifiers(contact)) await env.APPLICATIONS_KV.delete(await contactKey(id));
+  } catch (err) {
+    console.error("apply contact cleanup failed", err && err.message);
+  }
+}
 
 // Keep only { fieldName: "short_code" } pairs from a validation result.
 export function codesOnly(errors) {
@@ -38,7 +72,7 @@ export function describeFiles(form) {
 
 /*
  * kind: "unreadable_request" | "validation" | "server_error" | "photos_rejected"
- * details: { fields?, files?, error?, rejected? }
+ * details: { fields?, files?, error?, rejected?, contact? }
  * Never throws and never blocks the response on failure.
  */
 export async function logApplyFailure(env, request, kind, details = {}) {
@@ -62,6 +96,11 @@ export async function logApplyFailure(env, request, kind, details = {}) {
       rejected: details.rejected || undefined,
       error: details.error ? short(details.error, 200) : undefined,
     };
+    if (details.contact) {
+      const ref = await contactKey(identifiers(details.contact)[0]);
+      await env.APPLICATIONS_KV.put(ref, JSON.stringify(details.contact), { expirationTtl: CONTACT_TTL_SECONDS });
+      record.contactRef = ref;
+    }
     const key = `applog:${record.at}-${crypto.randomUUID().slice(0, 8)}`;
     await env.APPLICATIONS_KV.put(key, JSON.stringify(record), { expirationTtl: TTL_SECONDS });
   } catch (err) {

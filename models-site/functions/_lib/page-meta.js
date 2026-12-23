@@ -63,11 +63,11 @@ export const PAGE_META = {
     ar: ["شروط التقديم | Photoczaro Models دبي", "شروط التقديم إلى قائمة Photoczaro Models في دبي والإمارات. التقديم مجاني، والقبول والحجوزات غير مضمونة."],
   },
   "privacy-policy": {
-    fr: ["Politique de confidentialité | Photoczaro Models Dubaï", "Comment Photoczaro Models collecte, utilise, conserve et partage les données personnelles. En vigueur au 23 décembre 2026."],
-    ru: ["Политика конфиденциальности | Photoczaro Models Дубай", "Как Photoczaro Models собирает, использует, хранит и передаёт персональные данные. Действует с 23 декабря 2026 года."],
-    es: ["Política de privacidad | Photoczaro Models Dubái", "Cómo Photoczaro Models recoge, usa, conserva y comparte datos personales. Vigente desde el 23 de diciembre de 2026."],
-    cs: ["Zásady ochrany osobních údajů | Photoczaro Models Dubaj", "Jak Photoczaro Models shromažďuje, používá, uchovává a sdílí osobní údaje. Účinné od 23. prosince 2026."],
-    ar: ["سياسة الخصوصية | Photoczaro Models دبي", "كيف تجمع Photoczaro Models البيانات الشخصية وتستخدمها وتحفظها وتشاركها. سارية اعتبارًا من 23 ديسمبر 2026."],
+    fr: ["Politique de confidentialité | Photoczaro Models Dubaï", "Comment Photoczaro Models collecte, utilise, conserve et partage les données personnelles. En vigueur au 24 décembre 2026."],
+    ru: ["Политика конфиденциальности | Photoczaro Models Дубай", "Как Photoczaro Models собирает, использует, хранит и передаёт персональные данные. Действует с 24 декабря 2026 года."],
+    es: ["Política de privacidad | Photoczaro Models Dubái", "Cómo Photoczaro Models recoge, usa, conserva y comparte datos personales. Vigente desde el 24 de diciembre de 2026."],
+    cs: ["Zásady ochrany osobních údajů | Photoczaro Models Dubaj", "Jak Photoczaro Models shromažďuje, používá, uchovává a sdílí osobní údaje. Účinné od 24. prosince 2026."],
+    ar: ["سياسة الخصوصية | Photoczaro Models دبي", "كيف تجمع Photoczaro Models البيانات الشخصية وتستخدمها وتحفظها وتشاركها. سارية اعتبارًا من 24 ديسمبر 2026."],
   },
 };
 

@@ -197,12 +197,30 @@
   }
 
   let currentErrors = {};
+  /* A way to reach a person when the form will not go through. */
+  function helpLine() {
+    const p = document.createElement("p");
+    p.className = "form-note apply-help";
+    const link = (href, text) => {
+      const a = document.createElement("a");
+      a.href = href; a.textContent = text; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.style.cssText = "color:var(--gold-light);text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;";
+      return a;
+    };
+    const message = encodeURIComponent(t("apply.helpMessage"));
+    p.append(t("apply.helpTitle") + " ",
+      link("https://wa.me/971508065253?text=" + message, t("apply.helpWhatsapp")), " · ",
+      link("mailto:info@photoczaro.com?subject=" + encodeURIComponent("Roster application") + "&body=" + message, t("apply.helpEmail")));
+    return p;
+  }
+
   function showErrors(errors, focus) {
     // Clear everything that was shown before, then show the current set.
     Object.keys(currentErrors).forEach((name) => setFieldError(name, null));
     currentErrors = errors;
     Object.keys(errors).forEach((name) => setFieldError(name, errors[name]));
     renderSummary(errors);
+    if (!summary.hidden) summary.appendChild(helpLine());
     if (focus && !summary.hidden) {
       status.className = "form-status";
       status.textContent = "";
@@ -673,6 +691,7 @@
     track("application_error", { reason: res.status === 0 ? "network" : "http_" + res.status });
     status.className = "form-status error";
     status.textContent = t("apply.sendError");
+    status.appendChild(helpLine());
   }
 
   function resetForm() {

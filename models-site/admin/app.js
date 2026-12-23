@@ -598,12 +598,19 @@
         ${reviewGalleryImages(app)}
       </div>
 
+      <div class="admin-section-title">Name and contact</div>
+      <div class="admin-grid">
+        <div class="admin-field"><label for="a-name">Professional name</label><input id="a-name" value="${esc(app.professionalName)}"></div>
+        <div class="admin-field"><label for="a-legal">Legal name (private)</label><input id="a-legal" value="${esc(app.legalName)}"></div>
+        <div class="admin-field"><label for="a-email">Email</label><input id="a-email" type="email" value="${esc(app.email)}"></div>
+        <div class="admin-field"><label for="a-phone">Telephone</label><input id="a-phone" type="tel" value="${esc(app.telephone)}"></div>
+      </div>
+      <p><button class="admin-btn" id="save-app-btn" type="button">Save name and contact</button></p>
+      ${app.rosterSlug ? `<p class="admin-note">This changes the application record only. To correct the name on the public profile, edit it on the Models tab.</p>` : ""}
+
       <div class="admin-section-title">Details</div>
       <div class="admin-grid">
-        <div class="admin-field"><label>Legal name (private)</label><div>${esc(app.legalName)}</div></div>
         <div class="admin-field"><label>Category</label><div>${esc(app.category)}</div></div>
-        <div class="admin-field"><label>Email</label><div>${esc(app.email)}</div></div>
-        <div class="admin-field"><label>Telephone</label><div>${esc(app.telephone)}</div></div>
         <div class="admin-field"><label>UAE city</label><div>${esc(app.uaeCity)}</div></div>
         <div class="admin-field"><label>Based in the UAE?</label><div>${app.presence === "visiting" ? `<strong>Visiting</strong>: arrives ${esc(app.visitFrom)}, leaves ${esc(app.visitTo)}${app.homeCountry ? `, lives in ${esc(app.homeCountry)}` : ""}` : "Lives in the UAE"}</div></div>
         <div class="admin-field"><label>Birth year (private)</label><div>${esc(app.birthYear) || "n/a"}</div></div>
@@ -645,7 +652,26 @@
       ${app.rejectionReason ? `<p class="admin-note">Rejection note: ${esc(app.rejectionReason)}</p>` : ""}
     `;
 
+    const contactInputs = { professionalName: "a-name", legalName: "a-legal", email: "a-email", telephone: "a-phone" };
+    const contactChanged = () => Object.entries(contactInputs).some(([f, el]) => document.getElementById(el).value.trim() !== String(app[f] || "").trim());
+    document.getElementById("save-app-btn").addEventListener("click", async () => {
+      const body = { action: "edit" };
+      for (const [f, el] of Object.entries(contactInputs)) {
+        const value = document.getElementById(el).value.trim();
+        if (value !== String(app[f] || "").trim()) body[f] = value;
+      }
+      try {
+        await api(`/api/admin/applications/${encodeURIComponent(id)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+        });
+        toast("Saved.");
+        await loadApplications();
+        selectApplication(id);
+      } catch (err) { toast(err.message, true); }
+    });
+
     document.getElementById("approve-btn")?.addEventListener("click", async () => {
+      if (contactChanged()) { toast("Save the name and contact changes first.", true); return; }
       let ageOverride = false;
       if (ageFlag) {
         ageOverride = await showConfirmModal({
@@ -787,6 +813,7 @@
       <div class="admin-section-title">Profile</div>
       <div class="admin-grid">
         <div class="admin-field"><label for="f-name">Name <span class="admin-required" aria-hidden="true">*</span></label><input id="f-name" value="${esc(model.name)}" aria-required="true"></div>
+        <div class="admin-field"><label for="f-rename">Web address: /models/${esc(model.slug)}</label><label class="admin-field checkbox"><input type="checkbox" id="f-rename"> Update it to match the name</label></div>
         <div class="admin-field"><label for="f-category">Category</label>
           <select id="f-category">
             <option value="women" ${model.categories?.[0] === "women" ? "selected" : ""}>Women</option>
@@ -888,6 +915,10 @@
     const presenceSel = document.getElementById("f-presence");
     if (presenceSel) presenceSel.addEventListener("change", () => { document.getElementById("f-visit-wrap").hidden = presenceSel.value !== "visiting"; });
 
+    // Correcting the name ticks the address option; it can be unticked before saving.
+    document.getElementById("f-name").addEventListener("input", (e) => {
+      document.getElementById("f-rename").checked = e.target.value.trim() !== model.name;
+    });
     document.getElementById("save-model-btn").addEventListener("click", () => saveModel(model.slug));
     document.getElementById("archive-model-btn").addEventListener("click", () => archiveModel(model.slug, model.name));
     document.getElementById("publish-toggle-btn").addEventListener("click", () => togglePublish(model, slug));
@@ -1171,14 +1202,18 @@
       bio: document.getElementById("f-bio").value.trim(),
       seoTitle: document.getElementById("f-seo-title").value.trim(),
       seoDescription: document.getElementById("f-seo-desc").value.trim(),
+      renameUrl: document.getElementById("f-rename").checked,
     };
     try {
-      await api(`/api/admin/models/${encodeURIComponent(slug)}`, {
+      const saved = await api(`/api/admin/models/${encodeURIComponent(slug)}`, {
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
       });
       toast("Saved.");
       state.modelFormDirty = false;
+      if (saved.slug) state.selectedSlug = saved.slug;
       await loadModels();
+      // Redraw so the heading, address and search text show what was stored.
+      selectModel(state.selectedSlug || slug);
     } catch (err) { toast(err.message, true); }
   }
 

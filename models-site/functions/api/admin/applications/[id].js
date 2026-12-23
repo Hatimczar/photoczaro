@@ -34,6 +34,28 @@ export async function onRequestPost({ request, env, params }) {
   }
   const action = (body.action || "").toString();
 
+  // Correct a typo in the applicant's name or contact details. Consent, terms
+  // and photos are never touched; each change keeps the previous value.
+  if (action === "edit") {
+    const LIMITS = { professionalName: 80, legalName: 120, email: 160, telephone: 40 };
+    const changes = [];
+    for (const [field, max] of Object.entries(LIMITS)) {
+      if (!(field in body)) continue;
+      const value = String(body[field] || "").replace(/\s+/g, " ").trim().slice(0, max);
+      if (value === String(record[field] || "")) continue;
+      if (!value) return json({ error: "Name and contact fields cannot be left empty." }, 400);
+      if (field === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return json({ error: "That email address does not look right." }, 400);
+      changes.push({ field, from: record[field] || "" });
+      record[field] = value;
+    }
+    if (changes.length) {
+      const at = new Date().toISOString();
+      record.edits = [...(record.edits || []), ...changes.map((c) => ({ ...c, at, by: actor }))].slice(-50);
+      await env.APPLICATIONS_KV.put(`application:${record.id}`, JSON.stringify(record));
+    }
+    return json({ ok: true, changed: changes.length });
+  }
+
   if (action === "reject") {
     record.status = "rejected";
     record.rejectedAt = new Date().toISOString();

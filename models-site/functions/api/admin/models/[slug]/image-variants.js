@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env, params }) {
   const key = String(form.get("key") || "");
   const images = model.images || {};
   const owned = [images.headshot, images.fullFront, images.fullSide, ...(images.gallery || [])].filter(Boolean);
-  if (!owned.includes(key) || !key.startsWith(`models/${params.slug}/`)) return json({ error: "Unknown image for this model." }, 400);
+  if (!owned.includes(key) || !key.startsWith("models/")) return json({ error: "Unknown image for this model." }, 400);
 
   const srcW = parseInt(form.get("sourceWidth"), 10);
   const srcH = parseInt(form.get("sourceHeight"), 10);

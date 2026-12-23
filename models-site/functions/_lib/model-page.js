@@ -42,6 +42,14 @@ async function buildModelPage({ request, env }, lang, slug) {
   if (env.ROSTER_KV && slug && /^[a-z0-9-]+$/.test(slug)) {
     record = await env.ROSTER_KV.get(`model:${slug}`, { type: "json" });
   }
+  // An address retired by a name correction redirects to the current one.
+  if (!record && env.ROSTER_KV && slug && /^[a-z0-9-]+$/.test(slug)) {
+    const moved = await env.ROSTER_KV.get(`alias:${slug}`);
+    if (moved) {
+      const url = new URL(request.url);
+      return Response.redirect(`${url.origin}${lang && LANGS.includes(lang) ? `/${lang}` : ""}/models/${moved}${url.search}`, 301);
+    }
+  }
   // A visiting model whose stay has ended is off the public roster (see loadPublishedModels).
   if (!record || !record.published || record.archived || (record.presence === "visiting" && !Render.visitInfo(record))) {
     // Unknown or unpublished profile: a real 404 that search engines drop,

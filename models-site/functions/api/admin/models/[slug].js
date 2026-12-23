@@ -2,6 +2,7 @@ import { json } from "../../../_lib/http.js";
 import { requireAccessIdentity } from "../../../_lib/admin-auth.js";
 import { requireSameOrigin } from "../../../_lib/origin-check.js";
 import Render from "../../../../js/render.js";
+import { slugify, uniqueSlug } from "../../../_lib/slug.js";
 
 // "published" is deliberately excluded here: it's a guarded, validated
 // action of its own now (see [slug]/publish.js), not one field among many
@@ -27,6 +28,33 @@ function pushHistory(model, entry) {
   model.history = history.slice(-50);
 }
 
+/* The web address that matches `name`, or the current one if it already does. */
+async function renamedSlug(env, current, name) {
+  const base = slugify(name);
+  if (!base || current === base || (current.startsWith(`${base}-`) && /^\d+$/.test(current.slice(base.length + 1)))) return current;
+  const list = await env.ROSTER_KV.list({ prefix: "model:" });
+  const taken = list.keys.map((k) => ({ slug: k.name.slice("model:".length) })).filter((m) => m.slug !== current);
+  return uniqueSlug(base, taken);
+}
+
+/* Retires the old address: it redirects to the new one (see model-page.js),
+   earlier redirects follow, and the source application points at the new slug.
+   Photos keep their stored keys. */
+async function moveAddress(env, from, to, model) {
+  const aliases = await env.ROSTER_KV.list({ prefix: "alias:" });
+  for (const k of aliases.keys) {
+    if ((await env.ROSTER_KV.get(k.name)) === from) await env.ROSTER_KV.put(k.name, to);
+  }
+  await env.ROSTER_KV.delete(`alias:${to}`);
+  await env.ROSTER_KV.put(`alias:${from}`, to);
+  await env.ROSTER_KV.delete(`model:${from}`);
+  if (model.sourceApplicationId && env.APPLICATIONS_KV) {
+    const key = `application:${model.sourceApplicationId}`;
+    const application = await env.APPLICATIONS_KV.get(key, { type: "json" });
+    if (application) await env.APPLICATIONS_KV.put(key, JSON.stringify({ ...application, rosterSlug: to }));
+  }
+}
+
 export async function onRequestPut({ request, env, params }) {
   if (!requireSameOrigin(request)) return json({ error: "Cross-origin request blocked." }, 403);
   const actor = await requireAccessIdentity(request);
@@ -42,6 +70,11 @@ export async function onRequestPut({ request, env, params }) {
     return json({ error: "Invalid request body." }, 400);
   }
 
+  const oldName = String(model.name || "");
+  if ("name" in body) {
+    body.name = String(body.name || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!body.name) return json({ error: "Name cannot be empty." }, 400);
+  }
   for (const field of EDITABLE_FIELDS) {
     if (field in body) model[field] = body[field];
   }
@@ -72,11 +105,23 @@ export async function onRequestPut({ request, env, params }) {
       model.visitTo = "";
     }
   }
+  // A corrected name carries through to the text that quotes it.
+  if (oldName && model.name !== oldName) {
+    for (const f of ["seoTitle", "seoDescription", "bio"]) {
+      if (model[f]) model[f] = String(model[f]).split(oldName).join(model.name);
+    }
+  }
   model.updatedAt = new Date().toISOString();
   pushHistory(model, { action: "edited", actor, at: model.updatedAt });
 
-  await env.ROSTER_KV.put(`model:${params.slug}`, JSON.stringify(model));
-  return json({ ok: true, model });
+  const slug = body.renameUrl ? await renamedSlug(env, params.slug, model.name) : params.slug;
+  if (slug !== params.slug) {
+    model.slug = slug;
+    pushHistory(model, { action: `address_changed:${params.slug}`, actor, at: model.updatedAt });
+  }
+  await env.ROSTER_KV.put(`model:${slug}`, JSON.stringify(model));
+  if (slug !== params.slug) await moveAddress(env, params.slug, slug, model);
+  return json({ ok: true, model, slug });
 }
 
 // Soft delete: the profile is unpublished and hidden from the default admin

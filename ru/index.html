@@ -3216,5 +3216,110 @@ lb.addEventListener('touchend', e => {
 })();
 </script>
 <script src="/js/card-glow.js?v=1" defer></script>
+<style id="home-refresh">
+/* 1. Publications: let each cover be seen; caption sits below it */
+#magazines .magazine-card::after,#magazines .magazine-card::before{display:none!important}
+#magazines .magazine-card{display:flex;flex-direction:column;height:auto!important;aspect-ratio:auto!important;background:var(--tile)}
+#magazines .magazine-card img{position:static!important;width:100%;height:auto!important;aspect-ratio:3/4;object-fit:cover;filter:none!important}
+#magazines .magazine-card-info{position:static!important;transform:none!important;opacity:1!important;background:none!important;padding:14px 16px 4px;min-height:74px}
+#magazines .magazine-title{font-size:clamp(15px,1.5vw,21px);line-height:1.2}
+#magazines .magazine-pub{font-size:9px}
+
+/* 2. Portraits: one lead image, names on the photos, quieter controls */
+#portraits .gallery-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:stretch}
+#portraits .model-block{display:flex;flex-direction:column;min-width:0}
+#portraits .model-block:first-child{grid-column:span 2;grid-row:span 2}
+#portraits .model-block:first-child .gallery-item{flex:1;height:auto!important;aspect-ratio:auto!important;position:relative;min-height:0}
+#portraits .model-block:first-child .gallery-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+#portraits .gallery-item img{filter:none!important}
+#portraits .gallery-item-overlay{opacity:1!important;background:linear-gradient(transparent 65%,rgba(0,0,0,.78))!important;display:flex;flex-direction:column;justify-content:flex-end!important;align-items:flex-start!important;text-align:left;padding:14px 16px!important}
+#portraits .gallery-item-name{transform:none!important;opacity:1!important;font-size:clamp(15px,1.4vw,20px)}
+#portraits .model-block:first-child .gallery-item-name{font-size:clamp(24px,3vw,40px)}
+#portraits .model-toggle{background:none!important;border:0!important;box-shadow:none!important;padding:8px 4px!important;min-height:44px}
+#portraits .model-block.is-extra{display:none}
+#portraits.show-all .model-block.is-extra{display:flex}
+@media(max-width:768px){
+  #portraits .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #portraits .model-block:first-child{grid-row:auto}
+  #portraits .model-block:first-child .gallery-item{aspect-ratio:4/5!important;flex:none}
+}
+</style>
+<script id="home-refresh-js">
+window.addEventListener('load',function(){setTimeout(function(){
+  var sec=document.getElementById('portraits'),blocks=sec.querySelectorAll('.model-block'),SHOW=9;
+  blocks.forEach(function(b,i){if(i>=SHOW)b.classList.add('is-extra')});
+  if(blocks.length<=SHOW)return;
+  var w=document.createElement('div');w.className='mag-more-wrap';
+  var btn=document.createElement('button');btn.type='button';btn.className='cta-btn mag-more-btn';btn.setAttribute('aria-expanded','false');
+  var more='Показать все портреты ({n})'.replace('{n}',blocks.length),less='Свернуть портреты';btn.textContent=more;
+  btn.onclick=function(){var o=sec.classList.toggle('show-all');btn.textContent=o?less:more;btn.setAttribute('aria-expanded',o);
+    blocks.forEach(function(b){b.classList.add('visible','in-view')});if(!o)sec.scrollIntoView()};
+  w.appendChild(btn);sec.appendChild(w);
+},200)});
+</script>
+<style id="pz-viewer-css">
+#pzv{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#060505;color:#f0ebe3}
+#pzv[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+#pzv::backdrop{background:#060505}
+#pzv button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.pzv-top{display:flex;align-items:center;gap:16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px 22px;direction:ltr}
+.pzv-name{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:24px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pzv-count{font-size:12px;letter-spacing:.2em;color:#c9a96e;font-variant-numeric:tabular-nums;white-space:nowrap}
+#pzv .pzv-x,#pzv .pzv-arrow{width:46px;height:46px;flex:none;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(10,9,8,.6);font-size:18px}
+.pzv-stage{position:relative;min-height:0;direction:ltr}
+.pzv-track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.pzv-slide{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;padding:0 8px;display:flex;align-items:center;justify-content:center}
+.pzv-slide img{width:100%;height:100%;object-fit:contain}
+#pzv .pzv-arrow{position:absolute;top:50%;margin-top:-23px}
+.pzv-prev{left:18px}.pzv-next{right:18px}
+#pzv .pzv-arrow:disabled{opacity:0;pointer-events:none}
+.pzv-thumbs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:12px 16px calc(14px + env(safe-area-inset-bottom));direction:ltr}
+.pzv-thumbs::before,.pzv-thumbs::after{content:"";margin:auto}
+#pzv .pzv-thumbs button{flex:none;width:52px;height:68px;padding:0;border-radius:8px;overflow:hidden;opacity:.4;transition:opacity .25s;border:1px solid transparent}
+#pzv .pzv-thumbs button[aria-current="true"]{opacity:1;border-color:#c9a96e}
+.pzv-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+@media(hover:none){#pzv .pzv-arrow{display:none}}
+</style>
+<script id="pz-viewer-js">
+(function(){
+  var d=document.createElement('dialog');d.id='pzv';
+  function label(id,fallback){var e=document.getElementById(id);return (e&&e.getAttribute('aria-label'))||fallback}
+  d.innerHTML='<div class="pzv-top"><span class="pzv-name"></span><span class="pzv-count" aria-live="polite"></span><button type="button" class="pzv-x">✕</button></div>'+
+    '<div class="pzv-stage"><div class="pzv-track"></div><button type="button" class="pzv-arrow pzv-prev">‹</button><button type="button" class="pzv-arrow pzv-next">›</button></div><div class="pzv-thumbs"></div>';
+  document.body.appendChild(d);
+  var q=function(s){return d.querySelector(s)},track=q('.pzv-track'),thumbs=q('.pzv-thumbs'),prev=q('.pzv-prev'),next=q('.pzv-next'),x=q('.pzv-x'),n=0,at=-1,opener=null;
+  x.setAttribute('aria-label',label('lb-close','Close'));prev.setAttribute('aria-label',label('lb-prev','Previous'));next.setAttribute('aria-label',label('lb-next','Next'));
+  function mark(i){
+    if(i===at||i<0||i>=n)return;at=i;
+    q('.pzv-count').textContent=(i+1)+' / '+n;
+    prev.disabled=i===0;next.disabled=i===n-1;
+    Array.prototype.forEach.call(thumbs.children,function(b,j){b.setAttribute('aria-current',j===i)});
+    var t=thumbs.children[i];thumbs.scrollTo({left:t.offsetLeft-thumbs.offsetLeft-thumbs.clientWidth/2+t.clientWidth/2,behavior:'smooth'});
+  }
+  function go(i,jump){i=Math.max(0,Math.min(n-1,i));track.scrollTo({left:i*track.clientWidth,behavior:jump||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});mark(i)}
+  track.addEventListener('scroll',function(){mark(Math.round(track.scrollLeft/track.clientWidth))},{passive:true});
+  function img(src,small,sizes,alt){var e=new Image();e.loading='lazy';e.decoding='async';e.sizes=sizes;e.srcset=srcsetFor(src,small);e.src=src;e.alt=alt;return e}
+  window.openLightbox=function(images,index){
+    opener=document.activeElement;n=images.length;at=-1;track.textContent='';thumbs.textContent='';
+    var name=String(images[0].name||'').split(',')[0];q('.pzv-name').textContent=name;d.setAttribute('aria-label',name);
+    images.forEach(function(im,j){
+      var s=document.createElement('div');s.className='pzv-slide';s.appendChild(img(im.src,false,'100vw',im.alt||im.name));track.appendChild(s);
+      var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',(j+1)+' / '+n);b.appendChild(img(im.src,false,'52px',''));b.onclick=function(){go(j)};thumbs.appendChild(b)});
+    d.showModal();document.body.style.overflow='hidden';go(index||0,true);x.focus();
+  };
+  d.addEventListener('close',function(){document.body.style.overflow='';if(opener)opener.focus({preventScroll:true})});
+  x.onclick=function(){d.close()};prev.onclick=function(){go(at-1)};next.onclick=function(){go(at+1)};
+  d.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();go(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}});
+  addEventListener('resize',function(){if(d.open)go(at,true)});
+  // "Explore" opens the viewer through the cover it belongs to.
+  document.addEventListener('click',function(e){
+    var t=e.target.closest&&e.target.closest('.model-block > button,.magazine-block > button,.project-block > button');if(!t)return;
+    var c=t.parentElement.querySelector('.gallery-item,.magazine-card,.project-cover');if(!c)return;
+    e.stopImmediatePropagation();e.preventDefault();c.focus({preventScroll:true});c.click();
+  },true);
+  addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('.model-block > button,.magazine-block > button,.project-block > button').forEach(function(t){
+    t.removeAttribute('aria-expanded');t.removeAttribute('aria-controls');t.setAttribute('aria-haspopup','dialog')})},300)});
+})();
+</script>
 </body>
 </html>

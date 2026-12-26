@@ -3,6 +3,14 @@ import { getCookie, verifyToken } from './_lib/auth.js';
 export async function onRequest({ request, next, env }) {
   const url = new URL(request.url);
 
+  // Internal files are never public, even if Cloudflare still holds a copy
+  // from an earlier deployment.
+  const path = url.pathname.toLowerCase();
+  const isPrivate = /^\/(\.(?!well-known\/)|(readme\.md|wrangler\.toml|indexnow_submit\.py|inline_bento\.py|inline_site_bento\.py)$|(docs|scripts|models-site|functions)\/)/.test(path);
+  if (isPrivate) {
+    return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+
   // Gate the publisher gallery page and its preview images/manifests.
   const isGalleryPage = url.pathname === '/for-publishers/gallery.html' || url.pathname === '/for-publishers/gallery';
   const isGalleryAsset = url.pathname.startsWith('/images/publishers/');

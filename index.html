@@ -3596,7 +3596,9 @@ window.addEventListener('load',function(){setTimeout(function(){
 <style id="pz-viewer-css">
 #pzv{position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#060505;color:#f0ebe3}
 #pzv[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
-#pzv::backdrop{background:#060505}
+#pzv::backdrop{background:transparent}
+.pzv-fly{position:fixed;overflow:hidden;z-index:5;pointer-events:none}
+.pzv-fly img{width:100%;height:100%;object-fit:cover;display:block}
 #pzv button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pzv-top{display:flex;align-items:center;gap:16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px 22px;direction:ltr}
 .pzv-name{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:24px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3635,16 +3637,61 @@ window.addEventListener('load',function(){setTimeout(function(){
   function go(i,jump){i=Math.max(0,Math.min(n-1,i));track.scrollTo({left:i*track.clientWidth,behavior:jump||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});mark(i)}
   track.addEventListener('scroll',function(){mark(Math.round(track.scrollLeft/track.clientWidth))},{passive:true});
   function img(src,small,sizes,alt){var e=new Image();e.loading='lazy';e.decoding='async';e.sizes=sizes;e.srcset=srcsetFor(src,small);e.src=src;e.alt=alt;return e}
+  var src=null,busy=false,EASE='cubic-bezier(.22,1,.36,1)',SPRING='cubic-bezier(.34,1.45,.5,1)';
+  function still(){return matchMedia('(prefers-reduced-motion: reduce)').matches||!d.animate}
+  function fit(w,h){var r=q('.pzv-stage').getBoundingClientRect(),W=r.width-16,H=r.height,k=Math.min(W/w,H/h);
+    return {left:r.left+8+(W-w*k)/2+'px',top:r.top+(H-h*k)/2+'px',width:w*k+'px',height:h*k+'px',borderRadius:'0px'}}
+  function box(el){var r=el.getBoundingClientRect();return {left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:getComputedStyle(el.closest('.gallery-item,.magazine-card,.project-cover')||el).borderTopLeftRadius}}
+  // A copy of the photo travels between the cover on the page and the viewer.
+  function fly(url,from,to,posFrom,posTo,ms,done){
+    var f=document.createElement('div'),i=new Image();f.className='pzv-fly';i.src=url;i.alt='';f.appendChild(i);d.appendChild(f);
+    var o={duration:ms,easing:EASE,fill:'both'};
+    i.animate([{objectPosition:posFrom},{objectPosition:posTo}],o);
+    var ran=false;function fin(){if(!ran){ran=true;done(f)}}
+    f.animate([from,to],o).onfinish=fin;setTimeout(fin,ms+250);
+  }
+  function fade(a,b,ms){
+    d.animate([{backgroundColor:'rgba(6,5,5,'+a+')'},{backgroundColor:'rgba(6,5,5,'+b+')'}],{duration:ms,fill:'both'});
+    d.querySelectorAll('.pzv-top,.pzv-thumbs,.pzv-arrow').forEach(function(e){e.animate([{opacity:a},{opacity:b}],{duration:ms,fill:'backwards'})});
+  }
+  function enter(){
+    if(still())return;
+    d.getAnimations().forEach(function(a){a.cancel()});
+    fade(0,1,380);
+    Array.prototype.slice.call(thumbs.children,0,14).forEach(function(b,j){
+      b.animate([{opacity:0,transform:'translateY(48px) scale(.7)'},{transform:'none'}],{duration:520,delay:220+j*45,easing:SPRING,fill:'backwards'})});
+    var el=src&&src.el;if(!el||!el.naturalWidth)return;
+    var slide=track.children[at];busy=true;slide.style.opacity=0;el.style.visibility='hidden';
+    fly(el.currentSrc||el.src,box(el),fit(el.naturalWidth,el.naturalHeight),getComputedStyle(el).objectPosition,'50% 50%',460,function(f){
+      slide.style.opacity='';el.style.visibility='';busy=false;
+      f.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});setTimeout(function(){f.remove()},220);
+    });
+  }
+  function leave(){
+    if(busy)return;if(still()){d.close();return}
+    busy=true;
+    var el=src&&src.el,slide=track.children[at],im=slide&&slide.querySelector('img'),r=el&&el.getBoundingClientRect();
+    var back=el&&im&&im.naturalWidth&&r.bottom>0&&r.top<innerHeight&&r.width>0;
+    function end(){busy=false;d.close();d.getAnimations({subtree:true}).forEach(function(a){a.cancel()});d.querySelectorAll('.pzv-fly').forEach(function(f){f.remove()});if(el)el.style.visibility=''}
+    d.querySelectorAll('.pzv-top,.pzv-thumbs,.pzv-arrow').forEach(function(e){e.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'})});
+    d.animate([{backgroundColor:'rgba(6,5,5,1)'},{backgroundColor:'rgba(6,5,5,0)'}],{duration:360,fill:'forwards'});
+    if(!back){d.animate([{opacity:1},{opacity:0}],{duration:240,fill:'forwards'});setTimeout(end,250);return}
+    var from=fit(im.naturalWidth,im.naturalHeight);slide.style.opacity=0;el.style.visibility='hidden';
+    fly(at===src.index?(el.currentSrc||el.src):(im.currentSrc||im.src),from,box(el),'50% 50%',getComputedStyle(el).objectPosition,400,end);
+  }
   window.openLightbox=function(images,index){
-    opener=document.activeElement;n=images.length;at=-1;track.textContent='';thumbs.textContent='';
+    opener=document.activeElement;src={el:opener&&opener.querySelector&&opener.querySelector('img'),index:index||0};
+    // Open on the photo that was tapped when it is part of the set.
+    if(src.el){var cov=src.el.getAttribute('src');for(var k=0;k<images.length;k++)if(images[k].src===cov){index=src.index=k;break}}
+    n=images.length;at=-1;track.textContent='';thumbs.textContent='';
     var name=String(images[0].name||'').split(',')[0];q('.pzv-name').textContent=name;d.setAttribute('aria-label',name);
     images.forEach(function(im,j){
       var s=document.createElement('div');s.className='pzv-slide';s.appendChild(img(im.src,false,'100vw',im.alt||im.name));track.appendChild(s);
       var b=document.createElement('button');b.type='button';b.setAttribute('aria-label',(j+1)+' / '+n);b.appendChild(img(im.src,false,'52px',''));b.onclick=function(){go(j)};thumbs.appendChild(b)});
-    d.showModal();document.body.style.overflow='hidden';go(index||0,true);x.focus();
+    d.showModal();document.body.style.overflow='hidden';go(index||0,true);x.focus({preventScroll:true});enter();
   };
   d.addEventListener('close',function(){document.body.style.overflow='';if(opener)opener.focus({preventScroll:true})});
-  x.onclick=function(){d.close()};prev.onclick=function(){go(at-1)};next.onclick=function(){go(at+1)};
+  x.onclick=function(){leave()};d.addEventListener('cancel',function(e){e.preventDefault();leave()});prev.onclick=function(){go(at-1)};next.onclick=function(){go(at+1)};
   d.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();go(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(at-1)}});
   addEventListener('resize',function(){if(d.open)go(at,true)});
   // "Explore" opens the viewer through the cover it belongs to.

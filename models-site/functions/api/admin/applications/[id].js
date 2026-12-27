@@ -66,7 +66,7 @@ export async function onRequestPost({ request, env, params }) {
   }
 
   if (action === "approve") {
-    // A birth year that makes the applicant under 18 is only a flag, never
+    // A birth date that makes the applicant under 18 is only a flag, never
     // proof, so an admin who has verified their age can proceed; anything else
     // stops here.
     if ((record.flags || []).includes("birth_year_under_18") && body.ageOverride !== true) {

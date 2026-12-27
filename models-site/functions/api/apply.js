@@ -157,7 +157,7 @@ async function store({ form, env, clean, warnings, flags, isNativeSubmit, log })
     email: clean.email,
     telephone: clean.telephone,
     uaeCity: clean.uaeCity,
-    birthYear: clean.birthYear,
+    birthDate: clean.birthDate,
     existingRepresentation: clean.existingRepresentation,
     agencyName: clean.agencyName,
     representationRestrictions: clean.representationRestrictions,

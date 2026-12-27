@@ -272,7 +272,7 @@
   form.addEventListener("input", (e) => revalidateField(e.target && e.target.name));
   form.addEventListener("change", (e) => revalidateField(e.target && e.target.name));
 
-  /* Soft, non-blocking hints: an unusual measurement, or a birth year that
+  /* Soft, non-blocking hints: an unusual measurement, or a birth date that
      would make the applicant under 18. */
   function showWarning(field, key) {
     const scope = field.closest(".form-field");
@@ -283,8 +283,8 @@
   }
   function checkWarnings(field) {
     const name = field.name;
-    if (name === "birthYear") {
-      const r = Rules.checkBirthYear(field.value);
+    if (name === "birthDate") {
+      const r = Rules.checkBirthDate(field.value);
       showWarning(field, r.ok && r.underage ? "apply.warn.underage" : null);
     } else if (field.hasAttribute("data-ph-cm")) {
       const r = Rules.checkMeasurement(name, field.value, currentUnit, false);

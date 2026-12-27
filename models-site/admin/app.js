@@ -591,7 +591,7 @@
         </div>
       </div>
 
-      ${ageFlag ? `<p class="admin-note" role="alert"><strong>Age check needed.</strong> The birth year given (${esc(app.birthYear)}) suggests this applicant may be under 18. A birth year is not proof of age: verify before doing anything else, and if they are under 18 follow the Privacy Policy (stop processing, delete).</p>` : ""}
+      ${ageFlag ? `<p class="admin-note" role="alert"><strong>Age check needed.</strong> The birth date given (${esc(app.birthDate || app.birthYear)}) suggests this applicant may be under 18. A self-declared date is not proof of age: verify before doing anything else, and if they are under 18 follow the Privacy Policy (stop processing, delete).</p>` : ""}
       ${isV2 && missingSizes.length ? `<p class="admin-note">Not yet given (needed before the profile is booking-ready): ${missingSizes.map((m) => esc(m + " size")).join(", ")}.</p>` : ""}
       ${warnings.length ? `<p class="admin-note">Unusual values entered, worth confirming: ${warnings.map(esc).join(", ")}.</p>` : ""}
       ${Object.keys(app.fileErrors || {}).length ? `<p class="admin-note">Some uploads were rejected (see below). Ask the applicant to resend if needed.</p>` : ""}
@@ -620,7 +620,7 @@
         <div class="admin-field"><label>Category</label><div>${esc(app.category)}</div></div>
         <div class="admin-field"><label>UAE city</label><div>${esc(app.uaeCity)}</div></div>
         <div class="admin-field"><label>Based in the UAE?</label><div>${app.presence === "visiting" ? `<strong>Visiting</strong>: arrives ${esc(app.visitFrom)}, leaves ${esc(app.visitTo)}${app.homeCountry ? `, lives in ${esc(app.homeCountry)}` : ""}` : "Lives in the UAE"}</div></div>
-        <div class="admin-field"><label>Birth year (private)</label><div>${esc(app.birthYear) || "n/a"}</div></div>
+        <div class="admin-field"><label>Date of birth (private)</label><div>${esc(app.birthDate || app.birthYear) || "n/a"}</div></div>
         <div class="admin-field"><label>Existing representation</label><div>${isV2 ? repText : "n/a (older form)"}</div></div>
         <div class="admin-field"><label>Experience</label><div>${esc(experienceLabel(app.experience)) || "n/a"}</div></div>
         <div class="admin-field"><label>Height</label><div>${esc(app.height)} ${esc(unitLabel)}</div></div>
@@ -683,7 +683,7 @@
       if (ageFlag) {
         ageOverride = await showConfirmModal({
           title: "Possible under-18 applicant", confirmLabel: "Age verified, continue", danger: true,
-          message: `The birth year suggests ${app.professionalName} may be under 18. Only continue if you have verified they are 18 or over.`,
+          message: `The birth date suggests ${app.professionalName} may be under 18. Only continue if you have verified they are 18 or over.`,
         });
         if (!ageOverride) return;
       }

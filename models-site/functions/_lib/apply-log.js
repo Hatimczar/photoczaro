@@ -23,10 +23,10 @@ const short = (v, n) => String(v == null ? "" : v).replace(/[\r\n\t]+/g, " ").sl
 
 /* The contact details we may keep for a failed attempt, or undefined.
    Nothing is kept without the privacy acceptance and the age confirmation, or
-   when the birth year suggests the person may be under 18. */
+   when the birth date suggests the person may be under 18. */
 export function contactFrom(input, errors = {}, flags = []) {
   if (!input || !input.privacyConsent || !input.ageConfirm) return undefined;
-  if (errors.birthYear || flags.includes("birth_year_under_18")) return undefined;
+  if (errors.birthDate || flags.includes("birth_year_under_18")) return undefined;
   const email = errors.email ? "" : short(input.email, 160).trim().toLowerCase();
   const telephone = errors.telephone ? "" : short(input.telephone, 40).trim();
   if (!email && !telephone) return undefined;

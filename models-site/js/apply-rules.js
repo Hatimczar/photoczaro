@@ -106,18 +106,17 @@
     return { ok: true, url: url.toString() };
   }
 
-  /* A birth year is private context, never proof of age. Someone whose year is
-     eighteen or fewer calendar years before now might still be 18, so only a
-     year that makes them 17 or younger in every case is flagged. */
-  function checkBirthYear(value, now) {
+  /* A birth date is private context, never proof of age: it is self-declared.
+     "Today" is the date in Dubai. */
+  function checkBirthDate(value, now) {
     const s = str(value);
-    if (!s) return { ok: true, year: null };
-    if (!/^\d{4}$/.test(s)) return { ok: false, code: "invalid_year" };
-    const year = Number(s);
-    const thisYear = (now || new Date()).getUTCFullYear();
-    if (year > thisYear) return { ok: false, code: "future_year" };
-    if (year < 1900) return { ok: false, code: "invalid_year" };
-    return { ok: true, year, underage: thisYear - year <= 17 };
+    if (!s) return { ok: false, code: "required" };
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + "T00:00:00Z") : null;
+    if (!d || isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s || s < "1900-01-01") return { ok: false, code: "invalid_date" };
+    const today = new Date((now || new Date()).getTime() + 4 * 3600 * 1000).toISOString().slice(0, 10);
+    if (s > today) return { ok: false, code: "future_birth_date" };
+    const eighteenth = String(Number(s.slice(0, 4)) + 18) + s.slice(4);
+    return { ok: true, date: s, underage: eighteenth > today };
   }
 
   /* International numbers are welcome: an optional +, then digits with the
@@ -215,10 +214,10 @@
       text("homeCountry", false);
     }
 
-    const by = checkBirthYear(input.birthYear, o.now);
-    if (!by.ok) errors.birthYear = by.code;
+    const by = checkBirthDate(input.birthDate, o.now);
+    if (!by.ok) errors.birthDate = by.code;
     else {
-      clean.birthYear = by.year == null ? "" : String(by.year);
+      clean.birthDate = by.date;
       if (by.underage) flags.push("birth_year_under_18");
     }
 
@@ -297,6 +296,6 @@
 
   return {
     TERMS_VERSION, CATEGORIES, MEASURE_FIELDS, ALL_MEASURE_FIELDS, PLAUSIBLE_CM, ENUMS, WORK_INTERESTS, MAX_LEN,
-    parseNumber, normalizeInstagram, normalizeWebUrl, checkBirthYear, checkPhone, checkMeasurement, validateApplication,
+    parseNumber, normalizeInstagram, normalizeWebUrl, checkBirthDate, checkPhone, checkMeasurement, validateApplication,
   };
 });

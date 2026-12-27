@@ -165,7 +165,7 @@
         <div class="form-grid">
           <div class="form-field"><label for="apply-email"><span data-i18n="form.email">Email *</span></label><input dir="ltr" type="email" id="apply-email" name="email" required autocomplete="email" inputmode="email" maxlength="254" autocapitalize="none" spellcheck="false" aria-describedby="err-email"><span class="form-error" id="err-email" data-error-name="email"></span></div>
           <div class="form-field"><label for="apply-phone"><span data-i18n="form.telephone">Telephone *</span></label><input dir="ltr" type="tel" id="apply-phone" name="telephone" required autocomplete="tel" inputmode="tel" maxlength="30" aria-describedby="hint-apply-phone err-telephone"><span class="form-hint" id="hint-apply-phone" data-i18n="apply.telHint">International numbers are welcome. Include the country code, e.g. +971 50 123 4567.</span><span class="form-error" id="err-telephone" data-error-name="telephone"></span></div>
-          <div class="form-field"><label for="birth-year"><span data-i18n="apply.birthYear">Birth year</span> <span class="opt-tag" data-i18n="form.optional">Optional</span></label><input type="text" id="birth-year" name="birthYear" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="bday-year" aria-describedby="hint-birth-year warn-birthYear err-birthYear"><span class="form-hint" id="hint-birth-year" data-i18n="apply.birthYearHint">Private, never shown publicly. We verify age during onboarding.</span><span class="form-error" id="err-birthYear" data-error-name="birthYear"></span><span class="form-warning" id="warn-birthYear" data-warn-name="birthYear" hidden></span></div>
+          <div class="form-field"><label for="birth-date"><span data-i18n="apply.birthDate">Date of birth *</span></label><input type="date" id="birth-date" name="birthDate" required min="1900-01-01" autocomplete="bday" aria-describedby="hint-birth-date warn-birthDate err-birthDate"><span class="form-hint" id="hint-birth-date" data-i18n="apply.birthDateHint">Private, never shown publicly. We verify age during onboarding.</span><span class="form-error" id="err-birthDate" data-error-name="birthDate"></span><span class="form-warning" id="warn-birthDate" data-warn-name="birthDate" hidden></span></div>
         </div>
       </section>
 
@@ -320,16 +320,16 @@
 </footer>
 
 <script defer src="/js/render.js?v=16"></script>
-<script defer src="/js/apply-rules.js?v=5"></script>
+<script defer src="/js/apply-rules.js?v=6"></script>
 <script defer src="/js/data.js?v=6"></script>
 <script defer src="/js/shortlist.js?v=9"></script>
-<script defer src="/js/i18n-data.js?v=26"></script>
+<script defer src="/js/i18n-data.js?v=27"></script>
 <script defer src="/js/i18n.js?v=9"></script>
 <script defer src="/js/consent.js?v=3"></script>
 <script defer src="/js/main.js?v=15"></script>
 <script defer src="/js/visit-counter.js?v=4"></script>
 <script defer src="/js/magnetic-cta.js?v=1"></script>
-<script defer src="/js/apply.js?v=13"></script>
+<script defer src="/js/apply.js?v=14"></script>
 <script src="/js/snow.js?v=1" defer></script>
 </body>
 </html>

@@ -838,6 +838,21 @@
   PHOTO_SLOTS.forEach(renderSlot);
   applyCategory();
   applyRepresentation();
+
+  // Details from an invitation link (js/prefill.js), for the applicant to check.
+  const PREFILL_FIELDS = ["professionalName", "legalName", "category", "email", "telephone", "height", "bust", "chest", "waist", "hips", "hair", "eyes", "shoeSize", "shoeSystem", "experience", "languages", "instagram", "portfolioWebsite"];
+  const prefill = window.PhotoczaroPrefill;
+  if (prefill) {
+    PREFILL_FIELDS.forEach((name) => {
+      if (typeof prefill[name] !== "string") return;
+      form.querySelectorAll('[name="' + name + '"]').forEach((el) => {
+        el.value = prefill[name].slice(0, 300);
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    });
+  }
+
   window.addEventListener("photoczaro:i18n-applied", () => { PHOTO_SLOTS.forEach(renderSlot); applyCategory(); if (stepsActive) renderProgress(); });
 
   if (window.PhotoczaroShortlist && window.PhotoczaroShortlist.render) window.PhotoczaroShortlist.render();

@@ -37,7 +37,7 @@
   function loadAnalytics() {
     if (window.__pczGaLoaded) return;
     window.__pczGaLoaded = true;
-    window["ga-disable-" + GA_ID] = false;
+    window["ga-disable-" + GA_ID] = !/(^|\.)photoczaro\.com$/.test(location.hostname); // no test-host visits
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag("js", new Date());
